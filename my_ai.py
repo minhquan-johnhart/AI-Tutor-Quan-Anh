@@ -9,14 +9,14 @@ st.set_page_config(page_title="Học tập Vật Lí", layout="wide")
 # --- TÙY CHỈNH GIAO DIỆN DẠNG CARD HIỆN ĐẠI ---
 st.markdown("""
 <style>
-    /* 1. Phông nền tổng thể chuyển sắc dịu mắt */
+     /* 1. Phông nền chuyển sắc kết hợp họa tiết Vật lí vui nhộn chìm */
     [data-testid="stAppViewContainer"] {
-        background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 50%, #eef2ff 100%);
+        background-color: #eef2ff;
+        background-image: 
+            url("data:image/svg+xml,%3Csvg width='180' height='180' viewBox='0 0 180 180' xmlns='http://w3.org fill='none' stroke='%236366f1' stroke-width='1.5' stroke-opacity='0.14'%3E%3C!-- Nguyên tử --%3E%3Cellipse cx='45' cy='45' rx='22' ry='8' transform='rotate(30 45 45)'/%3E%3Cellipse cx='45' cy='45' rx='22' ry='8' transform='rotate(-30 45 45)'/%3E%3Cellipse cx='45' cy='45' rx='22' ry='8' transform='rotate(90 45 45)'/%3E%3Ccircle cx='45' cy='45' r='3' fill='%236366f1'/%3E%3C!-- Hành tinh có vành đai --%3E%3Ccircle cx='135' cy='45' r='11'/%3E%3Cellipse cx='135' cy='45' rx='22' ry='6' transform='rotate(-20 135 45)'/%3E%3C!-- Sóng sin --%3E%3Cpath d='M 20 135 Q 32 115, 45 135 T 70 135'/%3E%3C!-- Nam châm chữ U --%3E%3Cpath d='M 125 120 v 15 a 10 10 0 0 0 20 0 v -15'/%3E%3C/g%3E%3Ctext x='85' y='95' font-family='sans-serif' font-size='13' font-weight='bold' fill='%233b82f6' fill-opacity='0.16' transform='rotate(-12 85 95)'%3EE = mc²%3C/text%3E%3Ctext x='15' y='95' font-family='sans-serif' font-size='14' fill='%238b5cf6' fill-opacity='0.18'%3E⚡%3C/text%3E%3Ctext x='145' y='165' font-family='sans-serif' font-size='14' fill='%23ec4899' fill-opacity='0.18'%3E🚀%3C/text%3E%3C/svg%3E"),
+            linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 50%, #eef2ff 100%);
+        background-repeat: repeat, no-repeat;
     }
-    [data-testid="stHeader"] {
-        background: rgba(255, 255, 255, 0);
-    }
-
     /* 2. Thẻ Banner Tiêu đề chính (Hero Card) */
     .hero-card {
         background: linear-gradient(120deg, #ffffff 0%, #f8fafc 100%);
