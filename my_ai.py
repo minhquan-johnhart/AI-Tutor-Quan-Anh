@@ -3,21 +3,28 @@ from supabase import create_client, Client
 import numpy as np
 import matplotlib.pyplot as plt
 import time
+import requests
 
 # Cấu hình trang
 st.set_page_config(page_title="Học tập Vật Lí", layout="wide")
-# --- TÙY CHỈNH GIAO DIỆN DẠNG CARD HIỆN ĐẠI ---
+
+# --- TÙY CHỈNH GIAO DIỆN DẠNG CARD & NỀN HỌA TIẾT ---
 st.markdown("""
 <style>
-    /* 1. Phông nền chuyển sắc kết hợp họa tiết Vật lí vui nhộn */
     [data-testid="stAppViewContainer"] {
-        background-color: #eef2ff;
-        background-image: 
-            url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://w3.org fill='none' stroke='%236366f1' stroke-width='2' stroke-opacity='0.25'%3E%3Cellipse cx='40' cy='40' rx='20' ry='7' transform='rotate(30 40 40)'/%3E%3Cellipse cx='40' cy='40' rx='20' ry='7' transform='rotate(-30 40 40)'/%3E%3Cellipse cx='40' cy='40' rx='20' ry='7' transform='rotate(90 40 40)'/%3E%3Ccircle cx='40' cy='40' r='3' fill='%236366f1'/%3E%3Ccircle cx='120' cy='40' r='10'/%3E%3Cellipse cx='120' cy='40' rx='20' ry='5' transform='rotate(-20 120 40)'/%3E%3Cpath d='M 15 120 Q 27 100, 40 120 T 65 120'/%3E%3Cpath d='M 110 105 v 14 a 9 9 0 0 0 18 0 v -14'/%3E%3C/g%3E%3Ctext x='60' y='85' font-family='sans-serif' font-size='14' font-weight='bold' fill='%233b82f6' fill-opacity='0.28' transform='rotate(-12 60 85)'%3EE=mc²%3C/text%3E%3Ctext x='15' y='85' font-size='16' fill-opacity='0.45'%3E⚡%3C/text%3E%3Ctext x='125' y='145' font-size='16' fill-opacity='0.45'%3E🚀%3C/text%3E%3C/svg%3E"),
-            linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 50%, #eef2ff 100%);
-        background-repeat: repeat, no-repeat;
+        background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 50%, #eef2ff 100%);
     }
-    /* 2. Thẻ Banner Tiêu đề chính (Hero Card) */
+    [data-testid="stHeader"] {
+        background: rgba(255, 255, 255, 0);
+    }
+    .bg-doodle {
+        position: fixed;
+        font-size: 42px;
+        opacity: 0.16;
+        user-select: none;
+        pointer-events: none;
+        z-index: 0;
+    }
     .hero-card {
         background: linear-gradient(120deg, #ffffff 0%, #f8fafc 100%);
         padding: 24px 30px;
@@ -28,7 +35,7 @@ st.markdown("""
         margin-bottom: 24px;
     }
     .hero-title {
-        font-size: 32px;
+        font-size: 30px;
         font-weight: 800;
         color: #1e293b;
         margin: 0;
@@ -39,24 +46,22 @@ st.markdown("""
         margin-top: 6px;
         margin-bottom: 0;
     }
-
-    /* 3. Biến thanh Tab thành các thẻ nút bấm (Pill Tabs) */
     div[data-baseweb="tab-list"] {
-        gap: 10px;
-        background-color: rgba(255, 255, 255, 0.6);
+        gap: 8px;
+        background-color: rgba(255, 255, 255, 0.65);
         padding: 8px;
         border-radius: 18px;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
         margin-bottom: 16px;
+        flex-wrap: wrap;
     }
     button[data-baseweb="tab"] {
         background-color: transparent !important;
         border-radius: 14px !important;
-        padding: 10px 20px !important;
+        padding: 8px 18px !important;
         font-weight: 600 !important;
         color: #475569 !important;
         border: none !important;
-        transition: all 0.2s ease !important;
     }
     button[data-baseweb="tab"][aria-selected="true"] {
         background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%) !important;
@@ -64,10 +69,8 @@ st.markdown("""
         box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35) !important;
     }
     div[data-baseweb="tab-highlight"] {
-        display: none !important; /* Ẩn gạch chân đỏ mặc định */
+        display: none !important;
     }
-
-    /* 4. Thiết kế thẻ Card nổi cho từng Bài học & Video */
     [data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #ffffff !important;
         border-radius: 20px !important;
@@ -75,33 +78,35 @@ st.markdown("""
         box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06) !important;
         border: 1px solid #e2e8f0 !important;
         border-top: 5px solid #6366f1 !important;
-        transition: transform 0.2s ease, box-shadow 0.2s ease !important;
     }
-    [data-testid="stVerticalBlockBorderWrapper"]:hover {
-        transform: translateY(-4px) !important;
-        box-shadow: 0 14px 28px rgba(59, 130, 246, 0.14) !important;
-    }
-
-    /* 5. Bo tròn các nút bấm và thanh Expander */
-    .stButton > button, .stFormSubmitButton > button {
+    .stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {
         border-radius: 20px !important;
         font-weight: 600 !important;
-        transition: all 0.2s ease !important;
     }
     [data-testid="stExpander"] {
         background-color: #ffffff !important;
         border-radius: 18px !important;
         border: 1px solid #cbd5e1 !important;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04) !important;
     }
 </style>
 
+<div class="bg-doodle" style="top: 8%; left: 4%; transform: rotate(-15deg);">⚛️</div>
+<div class="bg-doodle" style="top: 15%; right: 6%; transform: rotate(20deg);">🚀</div>
+<div class="bg-doodle" style="top: 38%; left: 2%; transform: rotate(10deg);">🧲</div>
+<div class="bg-doodle" style="top: 45%; right: 3%; transform: rotate(-18deg);">🪐</div>
+<div class="bg-doodle" style="top: 68%; left: 5%; transform: rotate(-10deg);">⚡</div>
+<div class="bg-doodle" style="top: 75%; right: 5%; transform: rotate(15deg);">🔭</div>
+<div class="bg-doodle" style="top: 88%; left: 15%; font-size: 26px; font-weight: bold; color: #3b82f6;">E = mc²</div>
+<div class="bg-doodle" style="top: 25%; left: 18%; font-size: 24px; font-weight: bold; color: #6366f1;">F = m.a</div>
+<div class="bg-doodle" style="top: 82%; right: 18%; font-size: 24px; font-weight: bold; color: #8b5cf6;">λ = v/f</div>
+
 <div class="hero-card">
     <p class="hero-title">⚛️ Không Gian Học Tập & Nghiên Cứu Vật Lí</p>
-    <p class="hero-sub">Hệ thống lưu trữ lý thuyết • Chia sẻ video thí nghiệm nhóm • Mô phỏng đồ thị • Thảo luận phản biện</p>
+    <p class="hero-sub">Lý thuyết từng bài • Luyện tập (.TXT) • Video thí nghiệm nhóm • Mô phỏng đồ thị • Góc phản biện</p>
 </div>
 """, unsafe_allow_html=True)
-# Kết nối Supabase (Dùng lại Secrets cũ của bạn)
+
+# Kết nối Supabase
 @st.cache_resource
 def init_connection():
     url = st.secrets["SUPABASE_URL"]
@@ -110,17 +115,17 @@ def init_connection():
 
 supabase: Client = init_connection()
 
-# Bộ nhớ tạm trong phiên để tránh bấm tim/chấm sao trùng lặp
 if "liked_videos" not in st.session_state:
     st.session_state.liked_videos = set()
 if "rated_videos" not in st.session_state:
     st.session_state.rated_videos = set()
 
-# 4 Tab chức năng chính
-tab1, tab2, tab3, tab4 = st.tabs([
-    "📚 Lý thuyết từng bài", 
-    "🎬 Video của nhóm", 
-    "📈 Vẽ đồ thị Vật lí", 
+# 5 Tab chức năng chính
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    "📚 Lý thuyết", 
+    "📝 Luyện tập (.TXT)",
+    "🎬 Video nhóm", 
+    "📈 Vẽ đồ thị", 
     "💬 Góc phản biện"
 ])
 
@@ -129,11 +134,10 @@ tab1, tab2, tab3, tab4 = st.tabs([
 # ==========================================
 with tab1:
     st.header("Kho tàng Lý thuyết")
-    
     with st.expander("➕ Thêm bài học mới"):
         with st.form("add_lesson", clear_on_submit=True):
             title = st.text_input("Tên bài học (VD: Bài 16: Từ thông. Hiện tượng cảm ứng điện từ)")
-            content = st.text_area("Nội dung lý thuyết (Hỗ trợ gõ công thức toán/lý đặt trong dấu $...$)")
+            content = st.text_area("Nội dung lý thuyết (Hỗ trợ gõ công thức đặt trong dấu $...$)")
             submitted = st.form_submit_button("Lưu bài học")
             if submitted and title and content:
                 supabase.table("physics_lessons").insert({"title": title, "content": content}).execute()
@@ -150,54 +154,110 @@ with tab1:
         st.info("Chưa có bài học nào. Hãy thêm bài đầu tiên!")
 
 # ==========================================
-# TAB 2: VIDEO CỦA NHÓM (UPLOAD + TIM + SAO)
+# TAB 2: LUYỆN TẬP (FILE .TXT - XEM TRƯỚC & TẢI VỀ)
 # ==========================================
 with tab2:
+    st.header("Kho Bài Tập & Đề Luyện Tập (.TXT)")
+    with st.expander("➕ Tải lên file bài tập (.txt)"):
+        with st.form("upload_txt_form", clear_on_submit=True):
+            ex_title = st.text_input("Tiêu đề bộ bài tập (VD: Bài tập trắc nghiệm Từ thông)")
+            uploader = st.text_input("Người đăng / Nhóm")
+            txt_file = st.file_uploader("Chọn file văn bản (.txt)", type=["txt"])
+            sub_txt = st.form_submit_button("Đăng bài tập")
+            
+            if sub_txt:
+                if not ex_title or not uploader or not txt_file:
+                    st.warning("Vui lòng điền đủ thông tin và chọn file .txt!")
+                else:
+                    with st.spinner("Đang tải file lên..."):
+                        try:
+                            storage_name = f"txt_{int(time.time())}_{txt_file.name}"
+                            file_bytes = txt_file.read()
+                            supabase.storage.from_("group-videos").upload(
+                                path=storage_name,
+                                file=file_bytes,
+                                file_options={"content-type": "text/plain;charset=UTF-8"}
+                            )
+                            public_url = supabase.storage.from_("group-videos").get_public_url(storage_name)
+                            supabase.table("physics_exercises").insert({
+                                "title": ex_title,
+                                "uploader": uploader,
+                                "file_name": txt_file.name,
+                                "file_url": public_url
+                            }).execute()
+                            st.success("Đăng bài tập thành công!")
+                            st.rerun()
+                        except Exception as e:
+                            st.error(f"Lỗi tải file: {e}")
+
+    st.divider()
+    exercises = supabase.table("physics_exercises").select("*").order("id", desc=True).execute().data
+    if exercises:
+        for ex in exercises:
+            with st.container(border=True):
+                c1, c2 = st.columns([3, 1])
+                with c1:
+                    st.subheader(f"📄 {ex['title']}")
+                    st.caption(f"Đăng bởi: **{ex['uploader']}** • File gốc: `{ex['file_name']}` • Ngày: {ex['created_at'][:10]}")
+                with c2:
+                    try:
+                        res = requests.get(ex["file_url"])
+                        res.encoding = "utf-8"
+                        file_text = res.text
+                        st.download_button(
+                            label="⬇️ Tải file .TXT",
+                            data=file_text.encode("utf-8"),
+                            file_name=ex["file_name"],
+                            mime="text/plain",
+                            key=f"dl_txt_{ex['id']}",
+                            use_container_width=True
+                        )
+                    except Exception:
+                        file_text = "Không thể tải nội dung xem trước."
+                
+                with st.expander("👁️ Xem trước nội dung file"):
+                    st.text(file_text)
+    else:
+        st.info("Chưa có file bài tập nào được đăng tải.")
+# ==========================================
+# TAB 3: VIDEO CỦA NHÓM (UPLOAD + TIM + SAO)
+# ==========================================
+with tab3:
     st.header("Sản phẩm & Video thí nghiệm của nhóm")
-    
-    with st.expander("➕ Tải video của nhóm lên web", expanded=False):
+    with st.expander("➕ Tải video của nhóm lên web"):
         with st.form("upload_video_form", clear_on_submit=True):
             group_name = st.text_input("Tên nhóm / Thành viên thực hiện")
             vid_title = st.text_input("Tên thí nghiệm / Chủ đề video")
-            vid_desc = st.text_area("Mô tả ngắn gọn nội dung / kết quả thí nghiệm (không bắt buộc)")
+            vid_desc = st.text_area("Mô tả ngắn gọn nội dung / kết quả thí nghiệm")
             uploaded_file = st.file_uploader("Chọn file video (MP4, MOV, AVI - Tối đa 50MB)", type=["mp4", "mov", "avi"])
-            
             sub_vid = st.form_submit_button("Tải video lên")
             
             if sub_vid:
                 if not group_name or not vid_title or not uploaded_file:
                     st.warning("Vui lòng nhập tên nhóm, tiêu đề và chọn file video!")
                 else:
-                    with st.spinner("Đang tải video lên hệ thống, vui lòng đợi..."):
+                    with st.spinner("Đang tải video lên hệ thống..."):
                         try:
-                            file_name = f"{int(time.time())}_{uploaded_file.name}"
+                            file_name = f"vid_{int(time.time())}_{uploaded_file.name}"
                             file_bytes = uploaded_file.read()
-                            
-                            # Đẩy file lên Supabase Storage
                             supabase.storage.from_("group-videos").upload(
                                 path=file_name,
                                 file=file_bytes,
                                 file_options={"content-type": uploaded_file.type}
                             )
-                            
-                            # Lấy link công khai
                             public_url = supabase.storage.from_("group-videos").get_public_url(file_name)
-                            
-                            # Lưu vào bảng physics_videos
                             supabase.table("physics_videos").insert({
                                 "group_name": group_name,
                                 "title": vid_title,
                                 "description": vid_desc,
                                 "video_url": public_url
                             }).execute()
-                            
                             st.success("Tải video lên thành công!")
                             st.rerun()
                         except Exception as e:
-                            st.error(f"Có lỗi xảy ra khi tải video: {e}")
+                            st.error(f"Lỗi tải video: {e}")
 
     st.divider()
-
     videos = supabase.table("physics_videos").select("*").order("id", desc=True).execute().data
     if videos:
         cols = st.columns(2)
@@ -211,13 +271,11 @@ with tab2:
             with cols[idx % 2]:
                 with st.container(border=True):
                     st.subheader(vid["title"])
-                    st.caption(f"Nhóm thực hiện: **{vid['group_name']}** • Đăng lúc: {vid['created_at'][:10]}")
+                    st.caption(f"Nhóm: **{vid['group_name']}** • Đăng lúc: {vid['created_at'][:10]}")
                     if vid.get("description"):
                         st.write(vid["description"])
-                    
                     st.video(vid["video_url"])
                     
-                    # Khu vực thả tim & hiển thị điểm sao
                     col_like, col_star_info = st.columns([1, 1.5])
                     with col_like:
                         is_liked = vid_id in st.session_state.liked_videos
@@ -229,11 +287,10 @@ with tab2:
                             
                     with col_star_info:
                         if rating_count > 0:
-                            st.markdown(f"#### ⭐ {avg_star}/5.0 <span style='font-size:14px; color:gray'>({rating_count} lượt)</span>", unsafe_allow_html=True)
+                            st.markdown(f"#### ⭐ {avg_star}/5.0 ({rating_count} lượt)")
                         else:
                             st.markdown("#### ⭐ Chưa có đánh giá")
 
-                    # Thanh chọn điểm sao
                     is_rated = vid_id in st.session_state.rated_videos
                     if not is_rated:
                         c_rate1, c_rate2 = st.columns([2, 1])
@@ -255,17 +312,16 @@ with tab2:
                                 st.session_state.rated_videos.add(vid_id)
                                 st.rerun()
                     else:
-                        st.success("Cảm ơn bạn đã chấm điểm video này!", icon="✅")
+                        st.success("Cảm ơn bạn đã chấm điểm!", icon="✅")
     else:
-        st.info("Chưa có nhóm nào nộp video. Hãy là nhóm đầu tiên chia sẻ sản phẩm!")
+        st.info("Chưa có nhóm nào nộp video.")
 
 # ==========================================
-# TAB 3: VẼ ĐỒ THỊ VẬT LÍ
+# TAB 4: VẼ ĐỒ THỊ VẬT LÍ
 # ==========================================
-with tab3:
+with tab4:
     st.header("Công cụ mô phỏng & Vẽ đồ thị hàm số")
     col_ctrl, col_plot = st.columns([1, 2])
-    
     with col_ctrl:
         st.subheader("Thiết lập thông số")
         preset = st.selectbox("Chọn mẫu đồ thị Vật lí:", [
@@ -274,7 +330,6 @@ with tab3:
             "Suất điện động cảm ứng: e = E0*sin(omega*t)",
             "Tự nhập hàm số f(t)"
         ])
-        
         t_max = st.slider("Thời gian khảo sát tối đa (t)", 1.0, 20.0, 10.0)
         t = np.linspace(0, t_max, 500)
         
@@ -316,11 +371,10 @@ with tab3:
         st.pyplot(fig)
 
 # ==========================================
-# TAB 4: GÓC PHẢN BIỆN
+# TAB 5: GÓC PHẢN BIỆN
 # ==========================================
-with tab4:
+with tab5:
     st.header("Góc phản biện & Thảo luận học thuật")
-
     with st.form("chat_form", clear_on_submit=True):
         c1, c2 = st.columns([1, 3])
         with c1:
@@ -328,7 +382,7 @@ with tab4:
         with c2:
             message = st.text_input("Nội dung câu hỏi hoặc ý kiến phản biện")
         send_btn = st.form_submit_button("Gửi ý kiến")
-
+        
         if send_btn and username and message:
             supabase.table("physics_comments").insert({
                 "username": username,
@@ -337,7 +391,6 @@ with tab4:
             st.rerun()
 
     st.divider()
-
     comments = supabase.table("physics_comments").select("*").order("id", desc=True).limit(50).execute().data
     if comments:
         for c in comments:
