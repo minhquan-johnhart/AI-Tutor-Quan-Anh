@@ -6,7 +6,60 @@ import time
 
 # Cấu hình trang
 st.set_page_config(page_title="Học tập Vật Lí", layout="wide")
+# --- TÙY CHỈNH GIAO DIỆN (PHÔNG NỀN + BO TRÒN NÚT & KHUNG) ---
+st.markdown("""
+<style>
+    /* 1. Phông nền tổng thể chuyển sắc nhẹ nhàng (Tông Xanh - Tím Khoa học) */
+    [data-testid="stAppViewContainer"] {
+        background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 50%, #eef2ff 100%);
+    }
+    
+    /* Làm trong suốt thanh Header trên cùng */
+    [data-testid="stHeader"] {
+        background: rgba(255, 255, 255, 0);
+    }
 
+    /* 2. Bo tròn mềm mại tất cả các nút bấm (Button & Form Submit) */
+    .stButton > button, .stFormSubmitButton > button {
+        border-radius: 20px !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 0.45rem 1.2rem !important;
+        font-weight: 600 !important;
+        transition: all 0.2s ease-in-out !important;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05) !important;
+    }
+    
+    /* Hiệu ứng nổi lên khi di chuột vào nút */
+    .stButton > button:hover, .stFormSubmitButton > button:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 5px 12px rgba(59, 130, 246, 0.2) !important;
+        border-color: #3b82f6 !important;
+    }
+
+    /* 3. Bo góc và đổ bóng cho các khung thẻ bài học, video, ô nhập liệu */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: rgba(255, 255, 255, 0.88) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04) !important;
+        border: 1px solid rgba(255, 255, 255, 0.9) !important;
+    }
+
+    /* 4. Bo tròn thanh mở rộng (Expander: + Tải video / + Thêm bài học) */
+    [data-testid="stExpander"] {
+        background-color: rgba(255, 255, 255, 0.9) !important;
+        border-radius: 16px !important;
+        border: 1px solid #dbeafe !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;
+    }
+
+    /* 5. Bo tròn các thẻ Tab điều hướng */
+    button[data-baseweb="tab"] {
+        border-radius: 12px 12px 0 0 !important;
+        padding: 8px 16px !important;
+        font-weight: 600 !important;
+    }
+</style>
+""", unsafe_allow_html=True)
 # Kết nối Supabase (Dùng lại Secrets cũ của bạn)
 @st.cache_resource
 def init_connection():
