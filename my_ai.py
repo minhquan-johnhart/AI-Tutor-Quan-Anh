@@ -218,7 +218,7 @@ with tab2:
                                 file=file_bytes,
                                 file_options={"content-type": "text/plain;charset=UTF-8"}
                             )
-                            public_url = supabase.storage.from_("group-").get_public_url(storage_name)
+                            public_url = supabase.storage.from_("GROUPS-").get_public_url(storage_name)
                             supabase.table("physics_exercises").insert({
                                 "title": ex_title,
                                 "uploader": uploader,
@@ -285,7 +285,7 @@ with tab3:
                                 file=file_bytes,
                                 file_options={"content-type": uploaded_file.type}
                             )
-                            public_url = supabase.storage.from_("group-videos").get_public_url(file_name)
+                            public_url = supabase.storage.from_("GROUPS-").get_public_url(file_name)
                             supabase.table("physics_videos").insert({
                                 "group_name": group_name,
                                 "title": vid_title,
@@ -360,7 +360,7 @@ with tab3:
                             try:
                                 # 1. Xóa file video trong Supabase Storage
                                 file_path = vid["video_url"].split("/group-/")[-1]
-                                supabase.storage.from_("group-").remove([file_path])
+                                supabase.storage.from_("GROUPS-").remove([file_path])
                             except Exception:
                                 pass
                             # 2. Xóa dữ liệu trong bảng physics_videos
