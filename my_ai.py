@@ -233,8 +233,33 @@ with tab2:
 
     st.divider()
     exercises = supabase.table("physics_exercises").select("*").order("id", desc=True).execute().data
-    ---
-
+    if exercises:
+        for ex in exercises:
+            with st.container(border=True):
+                c1, c2 = st.columns((3, 1))
+                with c1:
+                    st.subheader(f"📄 {ex['title']}")
+                    st.caption(f"Đăng bởi: **{ex['uploader']}** • File gốc: `{ex['file_name']}` • Ngày: {ex['created_at'][:10]}")
+                with c2:
+                    try:
+                        res = requests.get(ex["file_url"])
+                        res.encoding = "utf-8"
+                        file_text = res.text
+                        st.download_button(
+                            label="⬇️ Tải file .TXT",
+                            data=file_text.encode("utf-8"),
+                            file_name=ex["file_name"],
+                            mime="text/plain",
+                            key=f"dl_txt_{ex['id']}",
+                            use_container_width=True
+                        )
+                    except Exception:
+                        file_text = "Không thể tải nội dung xem trước."
+                
+                with st.expander("👁️ Xem trước nội dung file"):
+                    st.text(file_text)
+    else:
+        st.info("Chưa có file bài tập nào được đăng tải.")
 ### PHẦN 2 (Dán nối tiếp ngay bên dưới Phần 1 — từ Tab 3 đến hết Tab 5):
 
 ```python
