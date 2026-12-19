@@ -218,7 +218,7 @@ with tab2:
                                 file=file_bytes,
                                 file_options={"content-type": "text/plain;charset=UTF-8"}
                             )
-                            public_url = supabase.storage.from_("group-videos").get_public_url(storage_name)
+                            public_url = supabase.storage.from_("group-").get_public_url(storage_name)
                             supabase.table("physics_exercises").insert({
                                 "title": ex_title,
                                 "uploader": uploader,
@@ -280,7 +280,7 @@ with tab3:
                         try:
                             file_name = f"vid_{int(time.time())}_{uploaded_file.name}"
                             file_bytes = uploaded_file.read()
-                            supabase.storage.from_("group-videos").upload(
+                            supabase.storage.from_("group-").upload(
                                 path=file_name,
                                 file=file_bytes,
                                 file_options={"content-type": uploaded_file.type}
@@ -359,8 +359,8 @@ with tab3:
                         if st.button("🗑️ Xóa video vi phạm", key=f"del_vid_{vid_id}", type="primary", use_container_width=True):
                             try:
                                 # 1. Xóa file video trong Supabase Storage
-                                file_path = vid["video_url"].split("/group-videos/")[-1]
-                                supabase.storage.from_("group-videos").remove([file_path])
+                                file_path = vid["video_url"].split("/group-/")[-1]
+                                supabase.storage.from_("group-").remove([file_path])
                             except Exception:
                                 pass
                             # 2. Xóa dữ liệu trong bảng physics_videos
