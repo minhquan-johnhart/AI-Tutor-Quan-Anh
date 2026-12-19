@@ -114,17 +114,17 @@ def init_connection():
     return create_client(url, key)
 
 supabase: Client = init_connection()
+BUCKET_NAME = "videos"
+
 # --- EASTER EGG & CHẾ ĐỘ QUẢN TRỊ (ADMIN) ---
 with st.sidebar:
     st.markdown("### 🔐 Khu vực Bí mật")
     secret_code = st.text_input("Nhập mật mã khám phá / Quản trị:", type="password", placeholder="Gợi ý: e=mc2...")
     
-    # Kiểm tra quyền Admin (Bạn tự đổi mật khẩu này theo ý muốn)
     is_admin = (secret_code.strip().lower() == "admin2026")
     if is_admin:
         st.success("🔓 Đã bật chế độ Quản trị viên (Có thể xóa video)!")
 
-    # Kiểm tra Easter Egg (Mưa Vật lí rơi như tuyết)
     if secret_code.strip().lower() in ["e=mc2", "vatli", "newton", "admin2026"]:
         st.toast("🎉 Chúc mừng! Bạn đã kích hoạt Mưa Vật Lí!", icon="⚛️")
         st.markdown("""
@@ -155,6 +155,7 @@ with st.sidebar:
         <div class="snowflake-phys" style="left: 83%; animation-duration: 5.5s; animation-delay: 1.8s;">🔭</div>
         <div class="snowflake-phys" style="left: 92%; animation-duration: 8.5s; animation-delay: 0.8s;">E=mc²</div>
         """, unsafe_allow_html=True)
+
 if "liked_videos" not in st.session_state:
     st.session_state.liked_videos = set()
 if "rated_videos" not in st.session_state:
@@ -213,12 +214,12 @@ with tab2:
                         try:
                             storage_name = f"txt_{int(time.time())}_{txt_file.name}"
                             file_bytes = txt_file.read()
-                            supabase.storage.from_("group-videos").upload(
+                            supabase.storage.from_(BUCKET_NAME).upload(
                                 path=storage_name,
                                 file=file_bytes,
                                 file_options={"content-type": "text/plain;charset=UTF-8"}
                             )
-                            public_url = supabase.storage.from_("GROUPS-").get_public_url(storage_name)
+                            public_url = supabase.storage.from_(BUCKET_NAME).get_public_url(storage_name)
                             supabase.table("physics_exercises").insert({
                                 "title": ex_title,
                                 "uploader": uploader,
@@ -232,35 +233,13 @@ with tab2:
 
     st.divider()
     exercises = supabase.table("physics_exercises").select("*").order("id", desc=True).execute().data
-    if exercises:
-        for ex in exercises:
-            with st.container(border=True):
-                c1, c2 = st.columns([3, 1])
-                with c1:
-                    st.subheader(f"📄 {ex['title']}")
-                    st.caption(f"Đăng bởi: **{ex['uploader']}** • File gốc: `{ex['file_name']}` • Ngày: {ex['created_at'][:10]}")
-                with c2:
-                    try:
-                        res = requests.get(ex["file_url"])
-                        res.encoding = "utf-8"
-                        file_text = res.text
-                        st.download_button(
-                            label="⬇️ Tải file .TXT",
-                            data=file_text.encode("utf-8"),
-                            file_name=ex["file_name"],
-                            mime="text/plain",
-                            key=f"dl_txt_{ex['id']}",
-                            use_container_width=True
-                        )
-                    except Exception:
-                        file_text = "Không thể tải nội dung xem trước."
-                
-                with st.expander("👁️ Xem trước nội dung file"):
-                    st.text(file_text)
-    else:
-        st.info("Chưa có file bài tập nào được đăng tải.")
+    ---
+
+### PHẦN 2 (Dán nối tiếp ngay bên dưới Phần 1 — từ Tab 3 đến hết Tab 5):
+
+```python
 # ==========================================
-# TAB 3: VIDEO CỦA NHÓM (UPLOAD + TIM + SAO)
+# TAB 3: VIDEO CỦA NHÓM (UPLOAD + TIM + SAO + XÓA)
 # ==========================================
 with tab3:
     st.header("Sản phẩm & Video thí nghiệm của nhóm")
@@ -280,12 +259,12 @@ with tab3:
                         try:
                             file_name = f"vid_{int(time.time())}_{uploaded_file.name}"
                             file_bytes = uploaded_file.read()
-                            supabase.storage.from_("group-").upload(
+                            supabase.storage.from_(BUCKET_NAME).upload(
                                 path=file_name,
                                 file=file_bytes,
                                 file_options={"content-type": uploaded_file.type}
                             )
-                            public_url = supabase.storage.from_("videos").get_public_url(file_name)
+                            public_url = supabase.storage.from_(BUCKET_NAME).get_public_url(file_name)
                             supabase.table("physics_videos").insert({
                                 "group_name": group_name,
                                 "title": vid_title,
@@ -353,20 +332,18 @@ with tab3:
                                 st.rerun()
                     else:
                         st.success("Cảm ơn bạn đã chấm điểm!", icon="✅")
-                    # --- NÚT XÓA VIDEO (CHỈ HIỆN KHI ĐĂNG NHẬP ADMIN) ---
+
                     if is_admin:
                         st.divider()
                         if st.button("🗑️ Xóa video vi phạm", key=f"del_vid_{vid_id}", type="primary", use_container_width=True):
                             try:
-                                # 1. Xóa file video trong Supabase Storage
-                                file_path = vid["video_url"].split("/videos/")[-1]
-                                supabase.storage.from_("videos").remove([file_path])
+                                file_path = vid["video_url"].split(f"/{BUCKET_NAME}/")[-1]
+                                supabase.storage.from_(BUCKET_NAME).remove([file_path])
                             except Exception:
                                 pass
-                            # 2. Xóa dữ liệu trong bảng physics_videos
                             supabase.table("physics_videos").delete().eq("id", vid_id).execute()
                             st.warning("Đã xóa video!")
-                            st.rerun()                        
+                            st.rerun()
     else:
         st.info("Chưa có nhóm nào nộp video.")
 
