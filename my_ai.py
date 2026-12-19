@@ -264,11 +264,6 @@ with tab2:
 # ==========================================
 with tab3:
     st.header("Sản phẩm & Video thí nghiệm của nhóm")
-    st.write("🔗 URL đang dùng:", st.secrets["SUPABASE_URL"])
-    try:
-        st.write("📦 Các Bucket tìm thấy:", [b.name for b in supabase.storage.list_buckets()])
-    except Exception as e:
-        st.write("⚠️ Lỗi list_buckets:", e)
     with st.expander("➕ Tải video của nhóm lên web"):
         with st.form("upload_video_form", clear_on_submit=True):
             group_name = st.text_input("Tên nhóm / Thành viên thực hiện")
@@ -290,7 +285,7 @@ with tab3:
                                 file=file_bytes,
                                 file_options={"content-type": uploaded_file.type}
                             )
-                            public_url = supabase.storage.from_("GROUPS-").get_public_url(file_name)
+                            public_url = supabase.storage.from_("videos").get_public_url(file_name)
                             supabase.table("physics_videos").insert({
                                 "group_name": group_name,
                                 "title": vid_title,
@@ -364,8 +359,8 @@ with tab3:
                         if st.button("🗑️ Xóa video vi phạm", key=f"del_vid_{vid_id}", type="primary", use_container_width=True):
                             try:
                                 # 1. Xóa file video trong Supabase Storage
-                                file_path = vid["video_url"].split("/group-/")[-1]
-                                supabase.storage.from_("GROUPS-").remove([file_path])
+                                file_path = vid["video_url"].split("/videos/")[-1]
+                                supabase.storage.from_("videos").remove([file_path])
                             except Exception:
                                 pass
                             # 2. Xóa dữ liệu trong bảng physics_videos
