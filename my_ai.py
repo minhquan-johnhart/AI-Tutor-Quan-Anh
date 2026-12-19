@@ -264,6 +264,11 @@ with tab2:
 # ==========================================
 with tab3:
     st.header("Sản phẩm & Video thí nghiệm của nhóm")
+    st.write("🔗 URL đang dùng:", st.secrets["SUPABASE_URL"])
+    try:
+        st.write("📦 Các Bucket tìm thấy:", [b.name for b in supabase.storage.list_buckets()])
+    except Exception as e:
+        st.write("⚠️ Lỗi list_buckets:", e)
     with st.expander("➕ Tải video của nhóm lên web"):
         with st.form("upload_video_form", clear_on_submit=True):
             group_name = st.text_input("Tên nhóm / Thành viên thực hiện")
