@@ -260,9 +260,7 @@ with tab2:
                     st.text(file_text)
     else:
         st.info("Chưa có file bài tập nào được đăng tải.")
-### PHẦN 2 (Dán nối tiếp ngay bên dưới Phần 1 — từ Tab 3 đến hết Tab 5):
 
-```python
 # ==========================================
 # TAB 3: VIDEO CỦA NHÓM (UPLOAD + TIM + SAO + XÓA)
 # ==========================================
