@@ -6,59 +6,100 @@ import time
 
 # Cấu hình trang
 st.set_page_config(page_title="Học tập Vật Lí", layout="wide")
-# --- TÙY CHỈNH GIAO DIỆN (PHÔNG NỀN + BO TRÒN NÚT & KHUNG) ---
+# --- TÙY CHỈNH GIAO DIỆN DẠNG CARD HIỆN ĐẠI ---
 st.markdown("""
 <style>
-    /* 1. Phông nền tổng thể chuyển sắc nhẹ nhàng (Tông Xanh - Tím Khoa học) */
+    /* 1. Phông nền tổng thể chuyển sắc dịu mắt */
     [data-testid="stAppViewContainer"] {
         background: linear-gradient(135deg, #e0f2fe 0%, #f3e8ff 50%, #eef2ff 100%);
     }
-    
-    /* Làm trong suốt thanh Header trên cùng */
     [data-testid="stHeader"] {
         background: rgba(255, 255, 255, 0);
     }
 
-    /* 2. Bo tròn mềm mại tất cả các nút bấm (Button & Form Submit) */
+    /* 2. Thẻ Banner Tiêu đề chính (Hero Card) */
+    .hero-card {
+        background: linear-gradient(120deg, #ffffff 0%, #f8fafc 100%);
+        padding: 24px 30px;
+        border-radius: 22px;
+        box-shadow: 0 10px 25px rgba(30, 58, 138, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        border-left: 8px solid #3b82f6;
+        margin-bottom: 24px;
+    }
+    .hero-title {
+        font-size: 32px;
+        font-weight: 800;
+        color: #1e293b;
+        margin: 0;
+    }
+    .hero-sub {
+        font-size: 15px;
+        color: #64748b;
+        margin-top: 6px;
+        margin-bottom: 0;
+    }
+
+    /* 3. Biến thanh Tab thành các thẻ nút bấm (Pill Tabs) */
+    div[data-baseweb="tab-list"] {
+        gap: 10px;
+        background-color: rgba(255, 255, 255, 0.6);
+        padding: 8px;
+        border-radius: 18px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        margin-bottom: 16px;
+    }
+    button[data-baseweb="tab"] {
+        background-color: transparent !important;
+        border-radius: 14px !important;
+        padding: 10px 20px !important;
+        font-weight: 600 !important;
+        color: #475569 !important;
+        border: none !important;
+        transition: all 0.2s ease !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%) !important;
+        color: white !important;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35) !important;
+    }
+    div[data-baseweb="tab-highlight"] {
+        display: none !important; /* Ẩn gạch chân đỏ mặc định */
+    }
+
+    /* 4. Thiết kế thẻ Card nổi cho từng Bài học & Video */
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #ffffff !important;
+        border-radius: 20px !important;
+        padding: 12px !important;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06) !important;
+        border: 1px solid #e2e8f0 !important;
+        border-top: 5px solid #6366f1 !important;
+        transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"]:hover {
+        transform: translateY(-4px) !important;
+        box-shadow: 0 14px 28px rgba(59, 130, 246, 0.14) !important;
+    }
+
+    /* 5. Bo tròn các nút bấm và thanh Expander */
     .stButton > button, .stFormSubmitButton > button {
         border-radius: 20px !important;
-        border: 1px solid #cbd5e1 !important;
-        padding: 0.45rem 1.2rem !important;
         font-weight: 600 !important;
-        transition: all 0.2s ease-in-out !important;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05) !important;
+        transition: all 0.2s ease !important;
     }
-    
-    /* Hiệu ứng nổi lên khi di chuột vào nút */
-    .stButton > button:hover, .stFormSubmitButton > button:hover {
-        transform: translateY(-2px) !important;
-        box-shadow: 0 5px 12px rgba(59, 130, 246, 0.2) !important;
-        border-color: #3b82f6 !important;
-    }
-
-    /* 3. Bo góc và đổ bóng cho các khung thẻ bài học, video, ô nhập liệu */
-    [data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: rgba(255, 255, 255, 0.88) !important;
-        border-radius: 18px !important;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04) !important;
-        border: 1px solid rgba(255, 255, 255, 0.9) !important;
-    }
-
-    /* 4. Bo tròn thanh mở rộng (Expander: + Tải video / + Thêm bài học) */
     [data-testid="stExpander"] {
-        background-color: rgba(255, 255, 255, 0.9) !important;
-        border-radius: 16px !important;
-        border: 1px solid #dbeafe !important;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;
-    }
-
-    /* 5. Bo tròn các thẻ Tab điều hướng */
-    button[data-baseweb="tab"] {
-        border-radius: 12px 12px 0 0 !important;
-        padding: 8px 16px !important;
-        font-weight: 600 !important;
+        background-color: #ffffff !important;
+        border-radius: 18px !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04) !important;
     }
 </style>
+
+<div class="hero-card">
+    <p class="hero-title">⚛️ Không Gian Học Tập & Nghiên Cứu Vật Lí</p>
+    <p class="hero-sub">Hệ thống lưu trữ lý thuyết • Chia sẻ video thí nghiệm nhóm • Mô phỏng đồ thị • Thảo luận phản biện</p>
+</div>
 """, unsafe_allow_html=True)
 # Kết nối Supabase (Dùng lại Secrets cũ của bạn)
 @st.cache_resource
@@ -74,8 +115,6 @@ if "liked_videos" not in st.session_state:
     st.session_state.liked_videos = set()
 if "rated_videos" not in st.session_state:
     st.session_state.rated_videos = set()
-
-st.title("⚛️ Không Gian Học Tập & Nghiên Cứu Vật Lí")
 
 # 4 Tab chức năng chính
 tab1, tab2, tab3, tab4 = st.tabs([
