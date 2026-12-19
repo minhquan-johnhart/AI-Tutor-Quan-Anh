@@ -114,7 +114,47 @@ def init_connection():
     return create_client(url, key)
 
 supabase: Client = init_connection()
+# --- EASTER EGG & CHẾ ĐỘ QUẢN TRỊ (ADMIN) ---
+with st.sidebar:
+    st.markdown("### 🔐 Khu vực Bí mật")
+    secret_code = st.text_input("Nhập mật mã khám phá / Quản trị:", type="password", placeholder="Gợi ý: e=mc2...")
+    
+    # Kiểm tra quyền Admin (Bạn tự đổi mật khẩu này theo ý muốn)
+    is_admin = (secret_code.strip().lower() == "admin2026")
+    if is_admin:
+        st.success("🔓 Đã bật chế độ Quản trị viên (Có thể xóa video)!")
 
+    # Kiểm tra Easter Egg (Mưa Vật lí rơi như tuyết)
+    if secret_code.strip().lower() in ["e=mc2", "vatli", "newton", "admin2026"]:
+        st.toast("🎉 Chúc mừng! Bạn đã kích hoạt Mưa Vật Lí!", icon="⚛️")
+        st.markdown("""
+        <style>
+        @keyframes physics-fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0.2; }
+        }
+        .snowflake-phys {
+            position: fixed;
+            top: -10%;
+            z-index: 9999;
+            user-select: none;
+            pointer-events: none;
+            font-size: 28px;
+            animation-name: physics-fall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+        </style>
+        <div class="snowflake-phys" style="left: 5%; animation-duration: 6s; animation-delay: 0s;">⚛️</div>
+        <div class="snowflake-phys" style="left: 15%; animation-duration: 8s; animation-delay: 1s;">🍎</div>
+        <div class="snowflake-phys" style="left: 25%; animation-duration: 5s; animation-delay: 2s;">⚡</div>
+        <div class="snowflake-phys" style="left: 35%; animation-duration: 7s; animation-delay: 0.5s;">🚀</div>
+        <div class="snowflake-phys" style="left: 48%; animation-duration: 9s; animation-delay: 1.5s;">🧲</div>
+        <div class="snowflake-phys" style="left: 60%; animation-duration: 6.5s; animation-delay: 2.5s;">🪐</div>
+        <div class="snowflake-phys" style="left: 72%; animation-duration: 7.5s; animation-delay: 0.2s;">💡</div>
+        <div class="snowflake-phys" style="left: 83%; animation-duration: 5.5s; animation-delay: 1.8s;">🔭</div>
+        <div class="snowflake-phys" style="left: 92%; animation-duration: 8.5s; animation-delay: 0.8s;">E=mc²</div>
+        """, unsafe_allow_html=True)
 if "liked_videos" not in st.session_state:
     st.session_state.liked_videos = set()
 if "rated_videos" not in st.session_state:
@@ -313,6 +353,20 @@ with tab3:
                                 st.rerun()
                     else:
                         st.success("Cảm ơn bạn đã chấm điểm!", icon="✅")
+                    # --- NÚT XÓA VIDEO (CHỈ HIỆN KHI ĐĂNG NHẬP ADMIN) ---
+                    if is_admin:
+                        st.divider()
+                        if st.button("🗑️ Xóa video vi phạm", key=f"del_vid_{vid_id}", type="primary", use_container_width=True):
+                            try:
+                                # 1. Xóa file video trong Supabase Storage
+                                file_path = vid["video_url"].split("/group-videos/")[-1]
+                                supabase.storage.from_("group-videos").remove([file_path])
+                            except Exception:
+                                pass
+                            # 2. Xóa dữ liệu trong bảng physics_videos
+                            supabase.table("physics_videos").delete().eq("id", vid_id).execute()
+                            st.warning("Đã xóa video!")
+                            st.rerun()                        
     else:
         st.info("Chưa có nhóm nào nộp video.")
 
