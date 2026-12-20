@@ -4,6 +4,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import time
 import requests
+import random
 
 # Cấu hình trang
 st.set_page_config(page_title="Học tập Vật Lí", layout="wide")
@@ -122,7 +123,41 @@ supabase: Client = init_connection()
 BUCKET_NAME = "videos"
 
 # --- EASTER EGG & CHẾ ĐỘ QUẢN TRỊ (ADMIN) ---
+# --- THANH SIDEBAR: TRẠM TIỆN ÍCH VẬT LÍ + EASTER EGG + ADMIN ---
 with st.sidebar:
+    st.markdown("## 🧭 Trạm Tiện Ích Vật Lí")
+    
+    # 1. Góc Sự thật Vật lí thú vị (Fun Facts)
+    physics_facts = [
+        "⚡ Một tia sét có nhiệt độ lên tới 30.000°C — nóng gấp 5 lần bề mặt Mặt Trời!",
+        "🪐 Sao Thổ có khối lượng riêng nhỏ hơn nước; nếu có một bể bơi đủ lớn, Sao Thổ sẽ nổi lềnh bềnh!",
+        "🚀 Ở vận tốc ánh sáng (300.000 km/s), bạn có thể bay quanh Trái Đất 7,5 vòng chỉ trong 1 giây.",
+        "🍎 Quả táo của Newton không rơi trúng đầu ông, mà rơi xuống đất bên cạnh giúp ông nghĩ ra lực hấp dẫn.",
+        "🌡️ Nhiệt độ không độ tuyệt đối (0 K = -273,15°C) là mức lạnh nhất vũ trụ, nơi các phân tử ngừng chuyển động nhiệt.",
+        "⚛️ Nếu phóng đại hạt nhân nguyên tử to bằng quả bóng đá, các electron sẽ bay ở cách xa tới vài km!"
+    ]
+    if "fact_idx" not in st.session_state:
+        st.session_state.fact_idx = 0
+
+    with st.container(border=True):
+        st.markdown("**💡 Có thể bạn chưa biết?**")
+        st.info(physics_facts[st.session_state.fact_idx])
+        if st.button("🎲 Xem sự thật khác", use_container_width=True):
+            st.session_state.fact_idx = random.randint(0, len(physics_facts) - 1)
+            st.rerun()
+
+    # 2. Đổi đơn vị nhanh (Nhiệt độ & Vận tốc)
+    with st.expander("🧮 Đổi đơn vị nhanh (°C ↔ K, km/h ↔ m/s)"):
+        conv_type = st.radio("Chọn phép đổi:", ("°C sang Kelvin (K)", "km/h sang m/s"), horizontal=True)
+        val_in = st.number_input("Nhập giá trị:", value=27.0)
+        if "Kelvin" in conv_type:
+            st.success(f"Kết quả: **{round(val_in + 273.15, 2)} K**")
+        else:
+            st.success(f"Kết quả: **{round(val_in / 3.6, 2)} m/s**")
+
+    st.divider()
+
+    # 3. Khu vực Bí mật (Easter Egg & Quyền Admin)
     st.markdown("### 🔐 Khu vực Bí mật")
     secret_code = st.text_input("Nhập mật mã khám phá / Quản trị:", type="password", placeholder="Gợi ý: e=mc2...")
     
@@ -160,7 +195,7 @@ with st.sidebar:
         <div class="snowflake-phys" style="left: 83%; animation-duration: 5.5s; animation-delay: 1.8s;">🔭</div>
         <div class="snowflake-phys" style="left: 92%; animation-duration: 8.5s; animation-delay: 0.8s;">E=mc²</div>
         """, unsafe_allow_html=True)
-
+        
 if "liked_videos" not in st.session_state:
     st.session_state.liked_videos = set()
 if "rated_videos" not in st.session_state:
