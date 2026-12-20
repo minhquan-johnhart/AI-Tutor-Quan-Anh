@@ -160,13 +160,15 @@ with st.sidebar:
     # 3. Khu vực Bí mật (Easter Egg & Quyền Admin)
     st.markdown("### 🔐 Khu vực Bí mật")
     secret_code = st.text_input("Nhập mật mã khám phá / Quản trị:", type="password", placeholder="Gợi ý: e=mc2...")
-    
     code_clean = secret_code.strip().lower()
+
     is_dev = (code_clean == "devquanan123")
     is_teacher = (code_clean == "teacher2026") or is_dev
-    if is_admin:
-        st.success("🔓 Đã bật chế độ Quản trị viên (Có thể xóa video)!")
 
+    if is_dev:
+        st.success("👑 Chế độ DEV: Toàn quyền hệ thống!")
+    elif is_teacher:
+        st.success("👩‍🏫 Đã bật chế độ Giáo viên (Có thể xóa bài & bình luận)!")
     if secret_code.strip().lower() in ["e=mc2", "vatli", "newton", "admin2026"]:
         st.toast("🎉 Chúc mừng! Bạn đã kích hoạt Mưa Vật Lí!", icon="⚛️")
         st.markdown("""
