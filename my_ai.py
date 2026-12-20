@@ -195,11 +195,6 @@ with st.sidebar:
         <div class="snowflake-phys" style="left: 83%; animation-duration: 5.5s; animation-delay: 1.8s;">🔭</div>
         <div class="snowflake-phys" style="left: 92%; animation-duration: 8.5s; animation-delay: 0.8s;">E=mc²</div>
         """, unsafe_allow_html=True)
-        
-if "liked_videos" not in st.session_state:
-    st.session_state.liked_videos = set()
-if "rated_videos" not in st.session_state:
-    st.session_state.rated_videos = set()
     # 4. Phần Credits (Ghi nhận tác giả & Tester)
     with st.container(border=True):
         st.markdown("### 🏆 Credits & Đội ngũ")
@@ -209,6 +204,12 @@ if "rated_videos" not in st.session_state:
         * **Công nghệ:** Streamlit • Supabase • GitHub
         """)
         st.caption("© 2026 • Dự án Học tập Vật Lí")
+        
+if "liked_videos" not in st.session_state:
+    st.session_state.liked_videos = set()
+if "rated_videos" not in st.session_state:
+    st.session_state.rated_videos = set()
+
 # 5 Tab chức năng chính
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "📚 Lý thuyết", 
