@@ -574,15 +574,21 @@ with tab4:
 with tab5:
     st.header("Góc phản biện & Thảo luận học thuật")
     with st.form("chat_form", clear_on_submit=True):
-        c1, c2 = st.columns([1, 3])
+        c1, c2, c3 = st.columns((1, 1.5, 3.5))
         with c1:
-            username = st.text_input("Tên của bạn / Nhóm")
+            avatar_choice = st.selectbox(
+                "Avatar:",
+                ("🧑‍🔬", "🧑‍🚀", "👩‍🏫", "⚛️", "🚀", "🍎", "⚡", "🔭", "🧲", "🪐")
+            )
         with c2:
+            username = st.text_input("Tên của bạn / Nhóm")
+        with c3:
             message = st.text_input("Nội dung câu hỏi hoặc ý kiến phản biện")
         send_btn = st.form_submit_button("Gửi ý kiến")
         
         if send_btn and username and message:
             supabase.table("physics_comments").insert({
+                "avatar": avatar_choice,
                 "username": username,
                 "message": message
             }).execute()
@@ -592,17 +598,16 @@ with tab5:
     comments = supabase.table("physics_comments").select("*").order("id", desc=True).limit(50).execute().data
     if comments:
         for c in comments:
-            # Chuyển từ giờ UTC sang giờ Việt Nam (UTC+7)
             utc_time = datetime.fromisoformat(c["created_at"].replace("Z", "+00:00"))
             vn_time = (utc_time + timedelta(hours=7)).strftime("%d/%m/%Y %H:%M")
+            user_avatar = c.get("avatar") or "🧑‍🔬"
 
-            with st.chat_message("user"):
+            with st.chat_message("user", avatar=user_avatar):
                 st.markdown(f"**{c['username']}** • *{vn_time}*")
                 st.write(c["message"])
                 if is_teacher:
                     if st.button("🗑️ Xóa bình luận", key=f"del_cmt_{c['id']}"):
                         supabase.table("physics_comments").delete().eq("id", c["id"]).execute()
                         st.rerun()
-
     else:
         st.info("Chưa có thảo luận nào. Hãy đặt câu hỏi mở đầu!")
