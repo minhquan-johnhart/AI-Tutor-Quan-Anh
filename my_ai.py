@@ -159,12 +159,12 @@ with st.sidebar:
     st.divider()
 
     # 3. Khu vực Bí mật (Easter Egg & Quyền Admin)
-    st.markdown("### 🔐 Khu vực Bí mật")
+    st.markdown("### 🔐 Khu vực Bí mật ( Fun code : newton , e=mc2 )")
     secret_code = st.text_input("Nhập mật mã khám phá / Quản trị:", type="password", placeholder="Gợi ý: e=mc2...")
     code_clean = secret_code.strip().lower()
 
-    is_dev = (code_clean == "dev")
-    is_teacher = (code_clean == "teacher") or is_dev
+    is_dev = (code_clean == "devclover")
+    is_teacher = (code_clean == "teacher2026") or is_dev
 
     if is_dev:
         st.success("👑 Chế độ DEV: Toàn quyền hệ thống!")
