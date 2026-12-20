@@ -604,10 +604,5 @@ with tab5:
                         supabase.table("physics_comments").delete().eq("id", c["id"]).execute()
                         st.rerun()
 
-            if is_teacher:
-                if st.button("🗑️ Xóa bình luận", key=f"del_cmt_{c['id']}"):
-                    supabase.table("physics_comments").delete().eq("id", c["id"]).execute()
-                    st.rerun()
-
     else:
         st.info("Chưa có thảo luận nào. Hãy đặt câu hỏi mở đầu!")
