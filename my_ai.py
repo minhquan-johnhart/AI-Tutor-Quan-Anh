@@ -422,7 +422,7 @@ with tab3:
                     else:
                         st.success("Cảm ơn bạn đã chấm điểm!", icon="✅")
 
-                    if is_admin:
+                    if is_teacher:
                         st.divider()
                         if st.button("🗑️ Xóa video vi phạm", key=f"del_vid_{vid_id}", type="primary", use_container_width=True):
                             try:
