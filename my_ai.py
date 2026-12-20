@@ -200,7 +200,7 @@ with st.sidebar:
         st.markdown("### 🏆 Credits & Đội ngũ")
         st.markdown("""
         * **Phát triển bởi:** Minh Quân
-        * **Kiểm thử (Tester):** Đậu Vũ Hoàng Anh , Thiện Hạo & Hoàng Anh.
+        * **Kiểm thử (Tester):** Thu Diên , Thiện Hạo & Hoàng Anh.
         * **Công nghệ:** Streamlit • Supabase • GitHub
         """)
         st.caption("© 2026 • Dự án Học tập Vật Lí")
