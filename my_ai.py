@@ -269,7 +269,7 @@ with tab2:
                 else:
                     with st.spinner("Đang tải file lên..."):
                         try:
-                            storage_name = f"txt_{int(time.time())}_{txt_file.name}"
+                            storage_name = f"txt_{int(time.time())}.txt"
                             file_bytes = txt_file.read()
                             supabase.storage.from_(BUCKET_NAME).upload(
                                 path=storage_name,
@@ -346,7 +346,8 @@ with tab3:
                 else:
                     with st.spinner("Đang tải video lên hệ thống..."):
                         try:
-                            file_name = f"vid_{int(time.time())}_{uploaded_file.name}"
+                            file_ext = uploaded_file.name.split(".")[-1]
+                            file_name = f"vid_{int(time.time())}.{file_ext}"
                             file_bytes = uploaded_file.read()
                             supabase.storage.from_(BUCKET_NAME).upload(
                                 path=file_name,
