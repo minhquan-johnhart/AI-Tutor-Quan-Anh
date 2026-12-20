@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import time
 import requests
 import random
+from datetime import datetime, timedelta
 
 # Cấu hình trang
 st.set_page_config(page_title="Học tập Vật Lí", layout="wide")
@@ -591,9 +592,18 @@ with tab5:
     comments = supabase.table("physics_comments").select("*").order("id", desc=True).limit(50).execute().data
     if comments:
         for c in comments:
+            # Chuyển từ giờ UTC sang giờ Việt Nam (UTC+7)
+            utc_time = datetime.fromisoformat(c["created_at"].replace("Z", "+00:00"))
+            vn_time = (utc_time + timedelta(hours=7)).strftime("%d/%m/%Y %H:%M")
+
             with st.chat_message("user"):
-                st.markdown(f"**{c['username']}** • *{c['created_at'][:16].replace('T', ' ')}*")
+                st.markdown(f"**{c['username']}** • *{vn_time}*")
                 st.write(c["message"])
+                if is_teacher:
+                    if st.button("🗑️ Xóa bình luận", key=f"del_cmt_{c['id']}"):
+                        supabase.table("physics_comments").delete().eq("id", c["id"]).execute()
+                        st.rerun()
+
             if is_teacher:
                 if st.button("🗑️ Xóa bình luận", key=f"del_cmt_{c['id']}"):
                     supabase.table("physics_comments").delete().eq("id", c["id"]).execute()
