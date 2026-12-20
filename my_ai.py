@@ -161,7 +161,9 @@ with st.sidebar:
     st.markdown("### 🔐 Khu vực Bí mật")
     secret_code = st.text_input("Nhập mật mã khám phá / Quản trị:", type="password", placeholder="Gợi ý: e=mc2...")
     
-    is_admin = (secret_code.strip().lower() == "admin2026")
+    code_clean = secret_code.strip().lower()
+    is_dev = (code_clean == "devquanan123")
+    is_teacher = (code_clean == "teacher2026") or is_dev
     if is_admin:
         st.success("🔓 Đã bật chế độ Quản trị viên (Có thể xóa video)!")
 
