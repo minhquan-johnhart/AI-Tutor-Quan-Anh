@@ -240,6 +240,10 @@ with tab1:
             with st.container(border=True):
                 st.subheader(item["title"])
                 st.markdown(item["content"])
+    if is_teacher:
+        if st.button("🗑️ Xóa bài lý thuyết này", key=f"del_les_{item['id']}"):
+            supabase.table("physics_lessons").delete().eq("id", item["id"]).execute()
+            st.rerun()
     else:
         st.info("Chưa có bài học nào. Hãy thêm bài đầu tiên!")
 
@@ -307,6 +311,15 @@ with tab2:
                 
                 with st.expander("👁️ Xem trước nội dung file"):
                     st.text(file_text)
+                    if is_teacher:
+                if st.button("🗑️ Xóa file bài tập", key=f"del_ex_{ex['id']}"):
+                    try:
+                        f_path = ex["file_url"].split(f"/{BUCKET_NAME}/")[-1]
+                        supabase.storage.from_(BUCKET_NAME).remove([f_path])
+                    except Exception:
+                        pass
+                    supabase.table("physics_exercises").delete().eq("id", ex["id"]).execute()
+                    st.rerun()
     else:
         st.info("Chưa có file bài tập nào được đăng tải.")
 
@@ -578,5 +591,10 @@ with tab5:
             with st.chat_message("user"):
                 st.markdown(f"**{c['username']}** • *{c['created_at'][:16].replace('T', ' ')}*")
                 st.write(c["message"])
+            if is_teacher:
+                if st.button("🗑️ Xóa bình luận", key=f"del_cmt_{c['id']}"):
+                    supabase.table("physics_comments").delete().eq("id", c["id"]).execute()
+                    st.rerun()
+
     else:
         st.info("Chưa có thảo luận nào. Hãy đặt câu hỏi mở đầu!")
