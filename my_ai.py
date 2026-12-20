@@ -200,7 +200,15 @@ if "liked_videos" not in st.session_state:
     st.session_state.liked_videos = set()
 if "rated_videos" not in st.session_state:
     st.session_state.rated_videos = set()
-
+    # 4. Phần Credits (Ghi nhận tác giả & Tester)
+    with st.container(border=True):
+        st.markdown("### 🏆 Credits & Đội ngũ")
+        st.markdown("""
+        * **Phát triển bởi:** Minh Quân
+        * **Kiểm thử (Tester):** Đậu Vũ Hoàng Anh , Thiện Hạo & Hoàng Anh.
+        * **Công nghệ:** Streamlit • Supabase • GitHub
+        """)
+        st.caption("© 2026 • Dự án Học tập Vật Lí")
 # 5 Tab chức năng chính
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "📚 Lý thuyết", 
