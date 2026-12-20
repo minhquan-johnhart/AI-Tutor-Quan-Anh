@@ -311,15 +311,15 @@ with tab2:
                 
                 with st.expander("👁️ Xem trước nội dung file"):
                     st.text(file_text)
-                    if is_teacher:
-                if st.button("🗑️ Xóa file bài tập", key=f"del_ex_{ex['id']}"):
-                    try:
-                        f_path = ex["file_url"].split(f"/{BUCKET_NAME}/")[-1]
-                        supabase.storage.from_(BUCKET_NAME).remove([f_path])
-                    except Exception:
-                        pass
-                    supabase.table("physics_exercises").delete().eq("id", ex["id"]).execute()
-                    st.rerun()
+                if is_teacher:
+                    if st.button("🗑️ Xóa file bài tập", key=f"del_ex_{ex['id']}"):
+                        try:
+                            f_path = ex["file_url"].split(f"/{BUCKET_NAME}/")[-1]
+                            supabase.storage.from_(BUCKET_NAME).remove([f_path])
+                        except Exception:
+                            pass
+                        supabase.table("physics_exercises").delete().eq("id", ex["id"]).execute()
+                        st.rerun()
     else:
         st.info("Chưa có file bài tập nào được đăng tải.")
 
