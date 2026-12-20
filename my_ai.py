@@ -74,10 +74,15 @@ st.markdown("""
     [data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #ffffff !important;
         border-radius: 20px !important;
-        padding: 12px !important;
+        padding: 14px !important;
         box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06) !important;
         border: 1px solid #e2e8f0 !important;
         border-top: 5px solid #6366f1 !important;
+        transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"]:hover {
+        transform: translateY(-4px) !important;
+        box-shadow: 0 14px 28px rgba(59, 130, 246, 0.14) !important;
     }
     .stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {
         border-radius: 20px !important;
@@ -371,58 +376,136 @@ with tab3:
         st.info("Chưa có nhóm nào nộp video.")
 
 # ==========================================
-# TAB 4: VẼ ĐỒ THỊ VẬT LÍ
+# TAB 4: VẼ ĐỒ THỊ VẬT LÍ (ĐA CHUYÊN ĐỀ + THẺ CARD NỔI)
 # ==========================================
 with tab4:
-    st.header("Công cụ mô phỏng & Vẽ đồ thị hàm số")
-    col_ctrl, col_plot = st.columns([1, 2])
+    st.header("📈 Công cụ Mô phỏng & Vẽ đồ thị Vật lí")
+    col_ctrl, col_plot = st.columns((1, 2))
+    
     with col_ctrl:
-        st.subheader("Thiết lập thông số")
-        preset = st.selectbox("Chọn mẫu đồ thị Vật lí:", [
-            "Dao động điều hòa: x = A*cos(omega*t + phi)",
-            "Chuyển động thẳng biến đổi đều: x = x0 + v0*t + 0.5*a*t^2",
-            "Suất điện động cảm ứng: e = E0*sin(omega*t)",
-            "Tự nhập hàm số f(t)"
-        ])
-        t_max = st.slider("Thời gian khảo sát tối đa (t)", 1.0, 20.0, 10.0)
-        t = np.linspace(0, t_max, 500)
-        
-        if "Dao động điều hòa" in preset:
-            A = st.number_input("Biên độ A", value=5.0)
-            omega = st.number_input("Tần số góc ω (rad/s)", value=2.0)
-            phi = st.number_input("Pha ban đầu φ (rad)", value=0.0)
-            y = A * np.cos(omega * t + phi)
-            y_label = "Li độ x"
-        elif "Chuyển động" in preset:
-            x0 = st.number_input("Tọa độ đầu x0", value=0.0)
-            v0 = st.number_input("Vận tốc đầu v0", value=2.0)
-            a = st.number_input("Gia tốc a", value=1.5)
-            y = x0 + v0 * t + 0.5 * a * (t**2)
-            y_label = "Tọa độ x"
-        elif "Suất điện động" in preset:
-            E0 = st.number_input("Suất điện động cực đại E0 (V)", value=220.0)
-            omega = st.number_input("Tần số góc ω (rad/s)", value=3.14)
-            y = E0 * np.sin(omega * t)
-            y_label = "Suất điện động e (V)"
-        else:
-            func_str = st.text_input("Nhập biểu thức theo biến t (dùng np.sin, np.cos, np.exp...):", "10 * np.exp(-0.2*t) * np.cos(3*t)")
-            try:
-                y = eval(func_str, {"np": np, "t": t})
-                y_label = "Giá trị y"
-            except Exception as e:
-                st.error(f"Lỗi cú pháp: {e}")
-                y = np.zeros_like(t)
-                y_label = "Lỗi"
+        with st.container(border=True):
+            st.subheader("⚙️ Thiết lập thông số")
+            preset = st.selectbox("Chọn chuyên đề / mẫu đồ thị:", (
+                "Khí lí tưởng: Đường đẳng nhiệt p(V) (Định luật Boyle)",
+                "Vật lí nhiệt: Đồ thị đun nóng & chuyển thể t°(Q)",
+                "Vật lí hạt nhân: Đồ thị phân rã phóng xạ N(t)",
+                "Dao động điều hòa: x = A*cos(omega*t + phi)",
+                "Suất điện động cảm ứng: e = E0*sin(omega*t)",
+                "Tự nhập hàm số f(x)"
+            ))
+
+            if "Khí lí tưởng" in preset:
+                n_mol = st.number_input("Số mol khí n (mol)", min_value=0.1, value=1.0, step=0.1)
+                T1 = st.slider("Nhiệt độ đẳng nhiệt T1 (K)", 100, 1000, 300)
+                T2 = st.slider("Nhiệt độ so sánh T2 (K)", 100, 1000, 600)
+                V_max = st.slider("Thể tích khảo sát tối đa (Lít)", 5.0, 50.0, 20.0)
+                
+                x_val = np.linspace(1.0, V_max, 400) # Thể tích V (Lít) -> đổi ra m^3 nhân 1e-3
+                R = 8.31
+                y_val = (n_mol * R * T1) / (x_val * 1e-3) / 1e5 # Áp suất tính theo atm/bar (10^5 Pa)
+                y_val2 = (n_mol * R * T2) / (x_val * 1e-3) / 1e5
+                
+                x_label = "Thể tích V (Lít)"
+                y_label = "Áp suất p (×10⁵ Pa)"
+                plot_title = "Đường đẳng nhiệt trong hệ tọa độ (p - V)"
+
+            elif "Vật lí nhiệt" in preset:
+                m_kg = st.number_input("Khối lượng nước đá m (kg)", min_value=0.1, value=1.0, step=0.1)
+                t_start = st.slider("Nhiệt độ ban đầu của nước đá (°C)", -40, -5, -20)
+                
+                # Các hằng số nhiệt của nước: c_đá = 2100, lambda = 3.34e5, c_nước = 4180, L = 2.26e6
+                Q1 = m_kg * 2100 * (0 - t_start) / 1000 # kJ
+                Q2 = Q1 + (m_kg * 334) # kJ (nóng chảy xong)
+                Q3 = Q2 + (m_kg * 4180 * 100) / 1000 # kJ (đạt 100°C)
+                Q4 = Q3 + (m_kg * 2260) # kJ (hóa hơi hoàn toàn)
+                
+                x_val = np.array([0, Q1, Q2, Q3, Q4])
+                y_val = np.array([t_start, 0, 0, 100, 100])
+                
+                x_label = "Nhiệt lượng cung cấp Q (kJ)"
+                y_label = "Nhiệt độ t (°C)"
+                plot_title = f"Quá trình chuyển thể của {m_kg} kg nước từ {t_start}°C"
+
+            elif "Vật lí hạt nhân" in preset:
+                N0 = st.number_input("Số hạt nhân ban đầu N0 (tỉ hạt)", min_value=1.0, value=100.0)
+                T_half = st.slider("Chu kỳ bán rã T (ngày/năm)", 1.0, 50.0, 10.0)
+                t_max = st.slider("Thời gian khảo sát tối đa (t)", 5.0, 150.0, 50.0)
+                
+                x_val = np.linspace(0, t_max, 400)
+                y_val = N0 * (2 ** (-x_val / T_half))
+                
+                x_label = "Thời gian t"
+                y_label = "Số hạt nhân còn lại N(t)"
+                plot_title = f"Đồ thị phân rã phóng xạ (Chu kỳ T = {T_half})"
+
+            elif "Dao động điều hòa" in preset:
+                A = st.number_input("Biên độ A", value=5.0)
+                omega = st.number_input("Tần số góc ω (rad/s)", value=2.0)
+                phi = st.number_input("Pha ban đầu φ (rad)", value=0.0)
+                t_max = st.slider("Thời gian khảo sát tối đa (s)", 1.0, 20.0, 10.0)
+                x_val = np.linspace(0, t_max, 500)
+                y_val = A * np.cos(omega * x_val + phi)
+                x_label = "Thời gian t (s)"
+                y_label = "Li độ x"
+                plot_title = "Đồ thị Dao động điều hòa x(t)"
+
+            elif "Suất điện động" in preset:
+                E0 = st.number_input("Suất điện động cực đại E0 (V)", value=220.0)
+                omega = st.number_input("Tần số góc ω (rad/s)", value=3.14)
+                t_max = st.slider("Thời gian khảo sát tối đa (s)", 1.0, 20.0, 10.0)
+                x_val = np.linspace(0, t_max, 500)
+                y_val = E0 * np.sin(omega * x_val)
+                x_label = "Thời gian t (s)"
+                y_label = "Suất điện động e (V)"
+                plot_title = "Đồ thị Suất điện động cảm ứng e(t)"
+
+            else:
+                func_str = st.text_input("Nhập biểu thức theo biến x (dùng np.sin, np.cos, np.exp...):", "10 * np.exp(-0.2*x) * np.cos(3*x)")
+                x_max = st.slider("Giới hạn trục hoành x tối đa", 1.0, 50.0, 15.0)
+                x_val = np.linspace(0, x_max, 500)
+                try:
+                    y_val = eval(func_str, {"np": np, "x": x_val})
+                    y_label = "Giá trị f(x)"
+                except Exception as e:
+                    st.error(f"Lỗi cú pháp: {e}")
+                    y_val = np.zeros_like(x_val)
+                    y_label = "Lỗi"
+                x_label = "Biến số x"
+                plot_title = f"Đồ thị hàm số y = {func_str}"
 
     with col_plot:
-        fig, ax = plt.subplots(figsize=(8, 4))
-        ax.plot(t, y, color="#1f77b4", linewidth=2)
-        ax.set_xlabel("Thời gian t (s)")
-        ax.set_ylabel(y_label)
-        ax.set_title("Đồ thị khảo sát đại lượng Vật lí")
-        ax.grid(True, linestyle="--", alpha=0.6)
-        ax.axhline(0, color="black", linewidth=0.8)
-        st.pyplot(fig)
+        with st.container(border=True):
+            st.subheader("📊 Biểu đồ trực quan")
+            fig, ax = plt.subplots(figsize=(8, 4.5))
+            
+            if "Khí lí tưởng" in preset:
+                ax.plot(x_val, y_val, color="#2563eb", linewidth=2.5, label=f"Đường đẳng nhiệt T1 = {T1} K")
+                ax.plot(x_val, y_val2, color="#dc2626", linewidth=2.5, linestyle="--", label=f"Đường đẳng nhiệt T2 = {T2} K")
+                ax.legend()
+            elif "Vật lí nhiệt" in preset:
+                ax.plot(x_val, y_val, color="#ea580c", linewidth=2.5, marker="o")
+                ax.annotate("Nóng chảy (0°C)", xy=((Q1+Q2)/2, 0), xytext=((Q1+Q2)/2, 15),
+                            arrowprops=dict(arrowstyle="->", color="gray"), fontsize=9, ha="center")
+                ax.annotate("Sôi / Hóa hơi (100°C)", xy=((Q3+Q4)/2, 100), xytext=((Q3+Q4)/2, 80),
+                            arrowprops=dict(arrowstyle="->", color="gray"), fontsize=9, ha="center")
+            elif "Vật lí hạt nhân" in preset:
+                ax.plot(x_val, y_val, color="#7c3aed", linewidth=2.5, label="Số hạt còn lại N(t)")
+                # Đánh dấu điểm tại t = T_half
+                if T_half <= t_max:
+                    ax.scatter([T_half], [N0/2], color="#dc2626", zorder=5)
+                    ax.vlines(T_half, 0, N0/2, colors="#dc2626", linestyles="dotted")
+                    ax.hlines(N0/2, 0, T_half, colors="#dc2626", linestyles="dotted")
+                    ax.annotate(f"t = T ({N0/2})", xy=(T_half, N0/2), xytext=(T_half + t_max*0.05, N0/2 + N0*0.05), fontsize=9, color="#dc2626")
+                ax.legend()
+            else:
+                ax.plot(x_val, y_val, color="#1f77b4", linewidth=2.2)
+
+            ax.set_xlabel(x_label, fontsize=11, fontweight="bold")
+            ax.set_ylabel(y_label, fontsize=11, fontweight="bold")
+            ax.set_title(plot_title, fontsize=12, fontweight="bold", color="#1e293b")
+            ax.grid(True, linestyle="--", alpha=0.5)
+            ax.axhline(0, color="black", linewidth=0.8)
+            st.pyplot(fig)
 
 # ==========================================
 # TAB 5: GÓC PHẢN BIỆN
