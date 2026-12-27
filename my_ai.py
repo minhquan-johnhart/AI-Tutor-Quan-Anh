@@ -215,6 +215,22 @@ if "liked_videos" not in st.session_state:
 if "rated_videos" not in st.session_state:
     st.session_state.rated_videos = set()
 
+@st.dialog("📢 Lưu ý trước khi nộp video thí nghiệm")
+def show_upload_notice():
+    st.markdown("""
+    Chào mừng bạn đến với trang nộp sản phẩm Vật lí! Để hệ thống hoạt động mượt mà và không bị quá tải, các nhóm vui lòng lưu ý:
+    
+    * ⏱️ **Thời lượng:** Chỉ nên gửi video **dưới 3 phút**.
+    * 📦 **Dung lượng:** File tải lên bắt buộc **dưới 35MB** (nên xuất video ở chất lượng **720p** trên CapCut hoặc điện thoại để file nhẹ mà vẫn rõ nét).
+    
+    Cảm ơn sự hợp tác của các nhóm!
+    """)
+    if st.button("Đã hiểu", type="primary", use_container_width=True):
+        st.rerun()
+
+if "has_seen_notice" not in st.session_state:
+    st.session_state.has_seen_notice = True
+    show_upload_notice()
 # 5 Tab chức năng chính
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "📚 Lý thuyết", 
