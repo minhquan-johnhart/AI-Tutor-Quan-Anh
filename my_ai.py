@@ -330,6 +330,77 @@ with tab2:
 # ==========================================
 # TAB 3: VIDEO CỦA NHÓM (UPLOAD + TIM + SAO + XÓA)
 # ==========================================
+@st.fragment
+def render_video_card(vid, is_teacher):
+    vid_id = vid["id"]
+    likes = vid.get("likes") or 0
+    total_stars = vid.get("total_stars") or 0
+    rating_count = vid.get("rating_count") or 0
+    avg_star = round(total_stars / rating_count, 1) if rating_count > 0 else 0.0
+
+    with st.container(border=True):
+        st.subheader(vid["title"])
+        st.caption(f"Nhóm: **{vid['group_name']}** • Đăng lúc: {vid['created_at'][:10]}")
+        if vid.get("description"):
+            st.write(vid["description"])
+
+        # Dùng chuỗi 1 dòng để tránh lỗi lệch dấu ngoặc khi copy-paste
+        video_html = f'<video width="100%" controls preload="none" style="border-radius: 8px; background-color: #000;"><source src="{vid["video_url"]}" type="video/mp4">Trình duyệt không hỗ trợ phát video.</video>'
+        st.markdown(video_html, unsafe_allow_html=True)
+
+        col_like, col_star_info = st.columns([1, 1.5])
+        with col_like:
+            is_liked = vid_id in st.session_state.liked_videos
+            btn_label = f"❤️ Đã thích ({likes})" if is_liked else f"🤍 Thả tim ({likes})"
+            if st.button(btn_label, key=f"like_{vid_id}", disabled=is_liked, use_container_width=True):
+                supabase.table("physics_videos").update({"likes": likes + 1}).eq("id", vid_id).execute()
+                st.session_state.liked_videos.add(vid_id)
+                vid["likes"] = likes + 1
+                st.rerun(scope="fragment")
+
+        with col_star_info:
+            if rating_count > 0:
+                st.markdown(f"#### ⭐ {avg_star}/5.0 ({rating_count} lượt)")
+            else:
+                st.markdown("#### ⭐ Chưa có đánh giá")
+
+        is_rated = vid_id in st.session_state.rated_videos
+        if not is_rated:
+            c_rate1, c_rate2 = st.columns([2, 1])
+            with c_rate1:
+                star_choice = st.select_slider(
+                    "Chấm điểm:",
+                    options=[1, 2, 3, 4, 5],
+                    value=5,
+                    format_func=lambda x: "⭐" * x,
+                    key=f"slider_{vid_id}",
+                    label_visibility="collapsed"
+                )
+            with c_rate2:
+                if st.button("Gửi điểm", key=f"rate_btn_{vid_id}", use_container_width=True):
+                    supabase.table("physics_videos").update({
+                        "total_stars": total_stars + star_choice,
+                        "rating_count": rating_count + 1
+                    }).eq("id", vid_id).execute()
+                    st.session_state.rated_videos.add(vid_id)
+                    vid["total_stars"] = total_stars + star_choice
+                    vid["rating_count"] = rating_count + 1
+                    st.rerun(scope="fragment")
+        else:
+            st.success("Cảm ơn bạn đã chấm điểm!", icon="✅")
+
+        if is_teacher:
+            st.divider()
+            if st.button("🗑️ Xóa video vi phạm", key=f"del_vid_{vid_id}", type="primary", use_container_width=True):
+                try:
+                    file_path = vid["video_url"].split(f"/{BUCKET_NAME}/")[-1]
+                    supabase.storage.from_(BUCKET_NAME).remove([file_path])
+                except Exception:
+                    pass
+                supabase.table("physics_videos").delete().eq("id", vid_id).execute()
+                st.warning("Đã xóa video!")
+                st.rerun()
+
 with tab3:
     st.header("Sản phẩm & Video thí nghiệm của nhóm")
     with st.expander("➕ Tải video của nhóm lên web"):
@@ -352,7 +423,10 @@ with tab3:
                             supabase.storage.from_(BUCKET_NAME).upload(
                                 path=file_name,
                                 file=file_bytes,
-                                file_options={"content-type": uploaded_file.type}
+                                file_options={
+                                    "content-type": uploaded_file.type,
+                                    "cache-control": "31536000"
+                                }
                             )
                             public_url = supabase.storage.from_(BUCKET_NAME).get_public_url(file_name)
                             supabase.table("physics_videos").insert({
@@ -371,71 +445,11 @@ with tab3:
     if videos:
         cols = st.columns(2)
         for idx, vid in enumerate(videos):
-            vid_id = vid["id"]
-            likes = vid.get("likes") or 0
-            total_stars = vid.get("total_stars") or 0
-            rating_count = vid.get("rating_count") or 0
-            avg_star = round(total_stars / rating_count, 1) if rating_count > 0 else 0.0
-
             with cols[idx % 2]:
-                with st.container(border=True):
-                    st.subheader(vid["title"])
-                    st.caption(f"Nhóm: **{vid['group_name']}** • Đăng lúc: {vid['created_at'][:10]}")
-                    if vid.get("description"):
-                        st.write(vid["description"])
-                    st.video(vid["video_url"])
-                    
-                    col_like, col_star_info = st.columns([1, 1.5])
-                    with col_like:
-                        is_liked = vid_id in st.session_state.liked_videos
-                        btn_label = f"❤️ Đã thích ({likes})" if is_liked else f"🤍 Thả tim ({likes})"
-                        if st.button(btn_label, key=f"like_{vid_id}", disabled=is_liked, use_container_width=True):
-                            supabase.table("physics_videos").update({"likes": likes + 1}).eq("id", vid_id).execute()
-                            st.session_state.liked_videos.add(vid_id)
-                            st.rerun()
-                            
-                    with col_star_info:
-                        if rating_count > 0:
-                            st.markdown(f"#### ⭐ {avg_star}/5.0 ({rating_count} lượt)")
-                        else:
-                            st.markdown("#### ⭐ Chưa có đánh giá")
-
-                    is_rated = vid_id in st.session_state.rated_videos
-                    if not is_rated:
-                        c_rate1, c_rate2 = st.columns([2, 1])
-                        with c_rate1:
-                            star_choice = st.select_slider(
-                                "Chấm điểm:",
-                                options=[1, 2, 3, 4, 5],
-                                value=5,
-                                format_func=lambda x: "⭐" * x,
-                                key=f"slider_{vid_id}",
-                                label_visibility="collapsed"
-                            )
-                        with c_rate2:
-                            if st.button("Gửi điểm", key=f"rate_btn_{vid_id}", use_container_width=True):
-                                supabase.table("physics_videos").update({
-                                    "total_stars": total_stars + star_choice,
-                                    "rating_count": rating_count + 1
-                                }).eq("id", vid_id).execute()
-                                st.session_state.rated_videos.add(vid_id)
-                                st.rerun()
-                    else:
-                        st.success("Cảm ơn bạn đã chấm điểm!", icon="✅")
-
-                    if is_teacher:
-                        st.divider()
-                        if st.button("🗑️ Xóa video vi phạm", key=f"del_vid_{vid_id}", type="primary", use_container_width=True):
-                            try:
-                                file_path = vid["video_url"].split(f"/{BUCKET_NAME}/")[-1]
-                                supabase.storage.from_(BUCKET_NAME).remove([file_path])
-                            except Exception:
-                                pass
-                            supabase.table("physics_videos").delete().eq("id", vid_id).execute()
-                            st.warning("Đã xóa video!")
-                            st.rerun()
+                render_video_card(vid, is_teacher)
     else:
         st.info("Chưa có nhóm nào nộp video.")
+
 
 # ==========================================
 # TAB 4: VẼ ĐỒ THỊ VẬT LÍ (ĐA CHUYÊN ĐỀ + THẺ CARD NỔI)
