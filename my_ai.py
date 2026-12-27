@@ -222,6 +222,7 @@ def show_upload_notice():
     
     * ⏱️ **Thời lượng:** Chỉ nên gửi video **dưới 3 phút**.
     * 📦 **Dung lượng:** File tải lên bắt buộc **dưới 35MB** (nên xuất video ở chất lượng **720p** trên CapCut hoặc điện thoại để file nhẹ mà vẫn rõ nét).
+    * ⚠️ **Lưu ý xem video:** **Tuyệt đối không phát đi phát lại video** để tránh quá tải băng thông; sau khi nộp xong sẽ có **Tester kiểm tra giúp** nên các nhóm không sợ bị lỗi video nhé!
     
     Cảm ơn sự hợp tác của các nhóm!
     """)
