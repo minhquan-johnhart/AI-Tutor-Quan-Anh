@@ -345,7 +345,7 @@ def render_video_card(vid, is_teacher):
             st.write(vid["description"])
 
         # Dùng chuỗi 1 dòng để tránh lỗi lệch dấu ngoặc khi copy-paste
-        video_html = f'<video width="100%" controls preload="none" style="border-radius: 8px; background-color: #000;"><source src="{vid["video_url"]}" type="video/mp4">Trình duyệt không hỗ trợ phát video.</video>'
+        video_html = f'<video width="100%" controls preload="metadata" style="border-radius: 8px; background-color: #000;"><source src="{vid["video_url"]}" type="video/mp4">Trình duyệt không hỗ trợ phát video.</video>'
         st.markdown(video_html, unsafe_allow_html=True)
 
         col_like, col_star_info = st.columns([1, 1.5])
