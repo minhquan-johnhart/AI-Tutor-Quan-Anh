@@ -257,13 +257,14 @@ with tab1:
                 supabase.table("physics_lessons").insert({"title": title, "content": content}).execute()
                 st.success("Đã thêm bài học!")
                 st.rerun()
+
     lessons = supabase.table("physics_lessons").select("*").order("id", desc=True).execute().data
     if lessons:
         for item in lessons:
-            with st.container(border=True):
-                st.subheader(item["title"])
+            with st.expander(f"📖 {item['title']}", expanded=False):
                 st.markdown(item["content"])
                 if is_teacher:
+                    st.divider()
                     if st.button("🗑️ Xóa bài lý thuyết này", key=f"del_les_{item['id']}"):
                         supabase.table("physics_lessons").delete().eq("id", item["id"]).execute()
                         st.rerun()
