@@ -1050,65 +1050,12 @@ def render_nuclear_game():
 # --- 5. GAME THỬ THÁCH BÌNH KHÍ LÍ TƯỞNG (VẬT LÍ 12 - ĐỊNH LUẬT CHARLES) ---
 @st.fragment
 def render_gas_game():
-    st.subheader("🔥 Thử Thách Bình Khí Lí Tưởng (Vật lí 12)")
-    st.caption("Áp dụng định luật Charles (p1/T1 = p2/T2): Đun nóng bình khí để đạt áp suất cao nhất mà KHÔNG làm nổ bình!")
+    st.subheader("🎛️ Phòng Thí Nghiệm Ảo: Máy Phát Điện Xoay Chiều (Vật lí 12)")
+    st.caption("Dùng chuột (hoặc ngón tay) xoay tay quay khung dây trong từ trường để tạo ra dòng điện xoay chiều hình Sin!")
 
-    if "gas_p1" not in st.session_state:
-        st.session_state.gas_p1 = 1.0
-        st.session_state.gas_t1 = 300
-        st.session_state.gas_limit = round(random.uniform(2.2, 3.2), 2)
-        st.session_state.gas_score = 0
-        st.session_state.gas_status = "playing"
-
-    c_top1, c_top2 = st.columns([2, 1])
-    with c_top1:
-        st.warning(f"⚠️ **Ngưỡng chịu đựng tối đa của vỏ bình:** **{st.session_state.gas_limit} atm** (Vượt mức này bình sẽ NỔ!)")
-    with c_top2:
-        st.success(f"🏆 **Điểm tích lũy:** {st.session_state.gas_score} điểm")
-
-    with st.container(border=True):
-        m1, m2 = st.columns(2)
-        m1.metric("🌡️ Nhiệt độ hiện tại (T1)", f"{st.session_state.gas_t1} K")
-        m2.metric("⏲️ Áp suất hiện tại (p1)", f"{st.session_state.gas_p1} atm")
-        danger_ratio = min(1.0, st.session_state.gas_p1 / st.session_state.gas_limit)
-        st.progress(danger_ratio, text=f"Mức độ căng thẳng của bình: {int(danger_ratio * 100)}%")
-
-    if st.session_state.gas_status == "playing":
-        add_temp = st.slider("🔥 Chọn mức tăng nhiệt độ dT (Kelvin) để đun tiếp:", min_value=20, max_value=250, value=60, step=10)
-        col_b1, col_b2 = st.columns(2)
-        heat_btn = col_b1.button("🔥 ĐUN NÓNG BÌNH KHÍ!", type="primary", use_container_width=True)
-        cash_out = col_b2.button("💰 Chốt điểm & Đổi bình mới", use_container_width=True)
-
-        if heat_btn:
-            t2 = st.session_state.gas_t1 + add_temp
-            p2 = round(st.session_state.gas_p1 * (t2 / st.session_state.gas_t1), 2)
-            if p2 > st.session_state.gas_limit:
-                st.session_state.gas_p1 = p2
-                st.session_state.gas_t1 = t2
-                st.session_state.gas_status = "exploded"
-                st.rerun(scope="fragment")
-            else:
-                gained = int((p2 / st.session_state.gas_limit) * 15)
-                st.session_state.gas_p1 = p2
-                st.session_state.gas_t1 = t2
-                st.session_state.gas_score += gained
-                st.toast(f"An toàn! Áp suất lên {p2} atm (+{gained} điểm)", icon="✅")
-                st.rerun(scope="fragment")
-
-        if cash_out:
-            st.balloons()
-            st.session_state.gas_p1 = 1.0
-            st.session_state.gas_t1 = 300
-            st.session_state.gas_limit = round(random.uniform(2.2, 3.2), 2)
-            st.rerun(scope="fragment")
-    else:
-        st.error(f"💥 **BÙM! BÌNH KHÍ ĐÃ NỔ TUNG!** Áp suất đạt **{st.session_state.gas_p1} atm** (vượt ngưỡng {st.session_state.gas_limit} atm ở {st.session_state.gas_t1} K).")
-        if st.button("🔄 Thử lại với bình mới", type="primary", use_container_width=True):
-            st.session_state.gas_p1 = 1.0
-            st.session_state.gas_t1 = 300
-            st.session_state.gas_limit = round(random.uniform(2.2, 3.2), 2)
-            st.session_state.gas_status = "playing"
-            st.rerun(scope="fragment")
+    ac_html = '<div style="background:#0f172a; border-radius:16px; padding:16px; color:white; font-family:sans-serif; text-align:center; box-shadow: 0 8px 20px rgba(0,0,0,0.15);"><canvas id="accanvas" width="760" height="300" style="width:100%; max-width:760px; height:auto; background:#1e293b; border-radius:12px; cursor:grab; touch-action:none;"></canvas><div style="margin-top:10px; font-size:14px; color:#cbd5e1;">💡 <b>Gợi ý quan sát:</b> Xoay tay quay tròn đều ở bên trái &rarr; Khung dây quay cắt đường sức từ tạo ra <b>đồ thị hình Sin</b> và làm <b>bóng đèn nhấp nháy</b> theo chu kỳ!</div></div><script>const ac=document.getElementById("accanvas"), actx=ac.getContext("2d"); let theta=0, omega=0, draggingAC=false, lastAng=0, wave=[]; const cx=180, cy=165; function getAng(e){ const r=ac.getBoundingClientRect(); const mx=(e.touches?e.touches[0].clientX:e.clientX)-r.left; const my=(e.touches?e.touches[0].clientY:e.clientY)-r.top; return Math.atan2(my*(ac.height/r.height)-cy, mx*(ac.width/r.width)-cx); } ac.addEventListener("mousedown", e=>{ draggingAC=true; ac.style.cursor="grabbing"; lastAng=getAng(e); }); ac.addEventListener("touchstart", e=>{ draggingAC=true; lastAng=getAng(e); }, {passive:true}); window.addEventListener("mouseup", ()=>{ draggingAC=false; ac.style.cursor="grab"; }); window.addEventListener("touchend", ()=>{ draggingAC=false; }); ac.addEventListener("mousemove", e=>{ if(!draggingAC) return; let a=getAng(e); let da=a-lastAng; if(da>Math.PI) da-=2*Math.PI; if(da<-Math.PI) da+=2*Math.PI; theta+=da; omega=omega*0.6+da*0.4; lastAng=a; }); ac.addEventListener("touchmove", e=>{ if(!draggingAC) return; let a=getAng(e); let da=a-lastAng; if(da>Math.PI) da-=2*Math.PI; if(da<-Math.PI) da+=2*Math.PI; theta+=da; omega=omega*0.6+da*0.4; lastAng=a; }, {passive:true}); function drawAC(){ actx.clearRect(0,0,ac.width,ac.height); if(!draggingAC){ theta+=omega; omega*=0.985; if(Math.abs(omega)<0.002) omega=0; } let emf=Math.sin(theta)*omega*280; emf=Math.max(-95, Math.min(95, emf)); wave.push(emf); if(wave.length>360) wave.shift(); actx.fillStyle="#ef4444"; actx.fillRect(35,110,45,110); actx.fillStyle="#3b82f6"; actx.fillRect(280,110,45,110); actx.fillStyle="white"; actx.font="bold 20px sans-serif"; actx.fillText("N",50,172); actx.fillText("S",296,172); actx.strokeStyle="rgba(148,163,184,0.25)"; actx.lineWidth=1.5; for(let y=125;y<=205;y+=20){ actx.beginPath(); actx.moveTo(85,y); actx.lineTo(275,y); actx.stroke(); } let h=Math.cos(theta)*45; actx.strokeStyle="#f59e0b"; actx.lineWidth=5; actx.strokeRect(cx-65, cy-Math.abs(h), 130, Math.abs(h)*2+2); actx.strokeStyle="#cbd5e1"; actx.lineWidth=3; actx.beginPath(); actx.moveTo(cx,cy); let hx=cx+Math.cos(theta)*60, hy=cy+Math.sin(theta)*60; actx.lineTo(hx,hy); actx.stroke(); actx.fillStyle="#22c55e"; actx.beginPath(); actx.arc(hx,hy,11,0,Math.PI*2); actx.fill(); actx.fillStyle="#cbd5e1"; actx.font="12px sans-serif"; actx.fillText("↻ Kéo chấm xanh để quay", 110, 265); let bright=Math.min(1, Math.abs(emf)/75); actx.fillStyle=bright>0.05?"rgba(253,224,71,"+(0.25+bright*0.75)+")":"#334155"; actx.beginPath(); actx.arc(180,52,20,0,Math.PI*2); actx.fill(); actx.strokeStyle="#94a3b8"; actx.lineWidth=2; actx.stroke(); actx.fillStyle="#0f172a"; actx.fillRect(365,45,370,210); actx.strokeStyle="#334155"; actx.strokeRect(365,45,370,210); actx.strokeStyle="#475569"; actx.beginPath(); actx.moveTo(365,150); actx.lineTo(735,150); actx.stroke(); actx.strokeStyle="#38bdf8"; actx.lineWidth=2.5; actx.beginPath(); for(let i=0;i<wave.length;i++){ let wx=370+i, wy=150-wave[i]; if(i===0) actx.moveTo(wx,wy); else actx.lineTo(wx,wy); } actx.stroke(); actx.fillStyle="#94a3b8"; actx.font="bold 12px sans-serif"; actx.fillText("Đồ thị suất điện động xoay chiều e(t)", 380, 68); requestAnimationFrame(drawAC); } drawAC();</script>'
+    components.html(ac_html, height=365)
+    
 @st.fragment
 def render_gas_canvas():
     st.subheader("🧪 Phòng Thí Nghiệm Ảo: Chuyển Động Nhiệt & Áp Suất Khí (Vật lí 12)")
@@ -1125,7 +1072,7 @@ with tab6:
         [
             "🧲 Thí nghiệm Cảm ứng điện từ",
             "🧪 Xi-lanh Khí Lí Tưởng (Tương tác)",
-            "🔥 Thử Thách Bình Khí Lí Tưởng",
+            "🎛️ Máy Phát Điện Xoay Chiều (Tương tác)",
             "🎯 Pháo Thủ Ném Xiên",
             "⚡ Đo Phản Xạ (1ms)",
             "☢️ Lò Phản Ứng Hạt Nhân"
@@ -1138,7 +1085,7 @@ with tab6:
         render_faraday_lab()
     elif "Xi-lanh" in game_choice:
         render_gas_canvas()
-    elif "Bình Khí" in game_choice:
+    elif "Máy Phát Điện" in game_choice:
         render_gas_game()
     elif "Pháo Thủ" in game_choice:
         render_physics_game()
