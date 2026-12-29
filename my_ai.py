@@ -215,23 +215,16 @@ if "liked_videos" not in st.session_state:
 if "rated_videos" not in st.session_state:
     st.session_state.rated_videos = set()
 
-@st.dialog("📢 Lưu ý trước khi nộp video thí nghiệm")
-def show_upload_notice():
-    st.markdown("""
-    Chào mừng bạn đến với trang nộp sản phẩm Vật lí! Để hệ thống hoạt động mượt mà và không bị quá tải, các nhóm vui lòng lưu ý:
-    
-    * ⏱️ **Thời lượng:** Chỉ nên gửi video **dưới 3 phút**.
-    * 📦 **Dung lượng:** File tải lên bắt buộc **dưới 35MB** (nên xuất video ở chất lượng **720p** trên CapCut hoặc điện thoại để file nhẹ mà vẫn rõ nét).
-    * ⚠️ **Lưu ý xem video:** **Tuyệt đối không phát đi phát lại video** để tránh quá tải băng thông; sau khi nộp xong sẽ có **Tester kiểm tra giúp** nên các nhóm không sợ bị lỗi video nhé!
-    
-    Cảm ơn sự hợp tác của các nhóm!
-    """)
-    if st.button("Đã hiểu", type="primary", use_container_width=True):
-        st.rerun()
+# --- POP-UP BẢO TRÌ HẸN GIỜ MỞ LẠI 21:05 ---
+@st.dialog("🛠️ Hệ thống đang kiểm tra định kỳ")
+def show_maintenance():
+    st.warning("Trang web hiện đang tạm đóng để Admin kiểm tra và tối ưu hệ thống lưu trữ.")
+    st.info("⏰ **Thời gian mở lại dự kiến:** **21:05 tối nay (29/12)**.\n\nCác bạn vui lòng quay lại sau ít phút nhé!")
 
-if "has_seen_notice" not in st.session_state:
-    st.session_state.has_seen_notice = True
-    show_upload_notice()
+if not is_teacher:
+    show_maintenance()
+    st.stop()
+
 # 5 Tab chức năng chính
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "📚 Lý thuyết", 
