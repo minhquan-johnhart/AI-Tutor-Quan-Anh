@@ -361,8 +361,8 @@ def render_video_card(vid, is_teacher):
         if vid.get("description"):
             st.write(vid["description"])
 
-        # Dùng chuỗi 1 dòng để tránh lỗi lệch dấu ngoặc khi copy-paste
-        video_html = f'<video width="100%" controls preload="metadata" style="border-radius: 8px; background-color: #000;"><source src="{vid["video_url"]}" type="video/mp4">Trình duyệt không hỗ trợ phát video.</video>'
+        # Chặn tải trước video để tiết kiệm băng thông
+        video_html = f'<video width="100%" controls preload="none" style="border-radius: 8px; background-color: #000;"><source src="{vid["video_url"]}" type="video/mp4">Trình duyệt không hỗ trợ phát video.</video>'
         st.markdown(video_html, unsafe_allow_html=True)
 
         col_like, col_star_info = st.columns([1, 1.5])
@@ -410,8 +410,10 @@ def render_video_card(vid, is_teacher):
             st.divider()
             if st.button("🗑️ Xóa video vi phạm", key=f"del_vid_{vid_id}", type="primary", use_container_width=True):
                 try:
-                    file_path = vid["video_url"].split(f"/{BUCKET_NAME}/")[-1]
-                    supabase.storage.from_(BUCKET_NAME).remove([file_path])
+                    # Nếu video cũ nằm trên Supabase thì xóa khỏi Supabase Storage
+                    if "supabase.co" in vid["video_url"]:
+                        file_path = vid["video_url"].split(f"/{BUCKET_NAME}/")[-1]
+                        supabase.storage.from_(BUCKET_NAME).remove([file_path])
                 except Exception:
                     pass
                 supabase.table("physics_videos").delete().eq("id", vid_id).execute()
@@ -425,7 +427,7 @@ with tab3:
             group_name = st.text_input("Tên nhóm / Thành viên thực hiện")
             vid_title = st.text_input("Tên thí nghiệm / Chủ đề video")
             vid_desc = st.text_area("Mô tả ngắn gọn nội dung / kết quả thí nghiệm")
-            uploaded_file = st.file_uploader("Chọn file video (MP4, MOV, AVI - Tối đa 50MB)", type=["mp4", "mov", "avi"])
+            uploaded_file = st.file_uploader("Chọn file video (MP4, MOV, AVI - Tối đa 35MB)", type=["mp4", "mov", "avi"])
             sub_vid = st.form_submit_button("Tải video lên")
             
             if sub_vid:
@@ -434,28 +436,31 @@ with tab3:
                 else:
                     with st.spinner("Đang tải video lên hệ thống..."):
                         try:
-                            file_ext = uploaded_file.name.split(".")[-1]
-                            file_name = f"vid_{int(time.time())}.{file_ext}"
-                            file_bytes = uploaded_file.read()
-                            supabase.storage.from_(BUCKET_NAME).upload(
-                                path=file_name,
-                                file=file_bytes,
-                                file_options={
-                                    "content-type": uploaded_file.type,
-                                    "cache-control": "31536000"
-                                }
+                            CLOUD_NAME = "vrcokomn"
+                            UPLOAD_PRESET = "videos"
+
+                            upload_url = f"https://cloudinary.com{CLOUD_NAME}/video/upload"
+                            response = requests.post(
+                                upload_url,
+                                data={"upload_preset": UPLOAD_PRESET},
+                                files={"file": (uploaded_file.name, uploaded_file.getvalue(), uploaded_file.type)}
                             )
-                            public_url = supabase.storage.from_(BUCKET_NAME).get_public_url(file_name)
-                            supabase.table("physics_videos").insert({
-                                "group_name": group_name,
-                                "title": vid_title,
-                                "description": vid_desc,
-                                "video_url": public_url
-                            }).execute()
-                            st.success("Tải video lên thành công!")
-                            st.rerun()
+                            res_data = response.json()
+
+                            if "secure_url" in res_data:
+                                public_url = res_data["secure_url"]
+                                supabase.table("physics_videos").insert({
+                                    "group_name": group_name,
+                                    "title": vid_title,
+                                    "description": vid_desc,
+                                    "video_url": public_url
+                                }).execute()
+                                st.success("Tải video lên thành công!")
+                                st.rerun()
+                            else:
+                                st.error(f"Lỗi tải video: {res_data.get('error', {}).get('message', 'Không rõ lỗi')}")
                         except Exception as e:
-                            st.error(f"Lỗi tải video: {e}")
+                            st.error(f"Lỗi kết nối: {e}")
 
     st.divider()
     videos = supabase.table("physics_videos").select("*").order("id", desc=True).execute().data
@@ -466,7 +471,6 @@ with tab3:
                 render_video_card(vid, is_teacher)
     else:
         st.info("Chưa có nhóm nào nộp video.")
-
 
 # ==========================================
 # TAB 4: VẼ ĐỒ THỊ VẬT LÍ (ĐA CHUYÊN ĐỀ + THẺ CARD NỔI)
