@@ -147,7 +147,7 @@ st.markdown(f"""
         <div style="font-size: 13px; color: #64748b; font-weight: 600;">Lượt yêu thích</div>
     </div>
     <div style="flex: 1; min-width: 140px; background: rgba(255,255,255,0.85); padding: 12px 16px; border-radius: 16px; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
-        <div style="font-size: 22px; font-weight: 800; color: #10b981;">🎮 4</div>
+        <div style="font-size: 22px; font-weight: 800; color: #10b981;">🎮 6</div>
         <div style="font-size: 13px; color: #64748b; font-weight: 600;">Thí nghiệm & Game</div>
     </div>
 </div>
