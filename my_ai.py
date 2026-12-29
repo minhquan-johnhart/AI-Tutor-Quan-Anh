@@ -650,8 +650,16 @@ with tab5:
     else:
         st.info("Chưa có thảo luận nào. Hãy đặt câu hỏi mở đầu!")
         
+# ==========================================
+# TAB 6: KHU VUI CHƠI & MINI GAME VẬT LÍ
+# ==========================================
+
+# --- GAME 1: PHÁO THỦ VẬT LÍ (NÉM XIÊN) ---
 @st.fragment
 def render_physics_game():
+    st.subheader("🎯 Pháo Thủ Vật Lí (Căn góc & Lực bắn)")
+    st.caption("Vận dụng công thức tầm xa ném xiên L = (v₀² · sin 2α) / g để bắn trúng mục tiêu!")
+
     if "target_x" not in st.session_state:
         st.session_state.target_x = random.randint(30, 90)
     if "game_score" not in st.session_state:
@@ -677,7 +685,6 @@ def render_physics_game():
         st.session_state.target_x = random.randint(30, 95)
         st.rerun(scope="fragment")
 
-    # Tính toán quỹ đạo ném xiên (g = 9.8 m/s²)
     g = 9.8
     rad = np.radians(angle)
     t_flight = (2 * v0 * np.sin(rad)) / g
@@ -686,7 +693,6 @@ def render_physics_game():
     y = v0 * np.sin(rad) * t - 0.5 * g * (t ** 2)
     x_land = x[-1]
 
-    # Vẽ đồ thị quỹ đạo
     fig, ax = plt.subplots(figsize=(8, 3.5))
     ax.plot(x, y, color="#3b82f6", linewidth=2.5, label="Quỹ đạo đạn")
     ax.scatter([0], [0], color="#1e293b", s=100, label="Bệ phóng", zorder=5)
@@ -717,7 +723,134 @@ def render_physics_game():
         else:
             st.warning(f"📈 **Bắn lố rồi!** Đạn bay tận **{x_land:.1f}m** (Vượt quá {diff:.1f}m).")
 
+
+# --- GAME 2: ĐO TỐC ĐỘ PHẢN XẠ ---
+@st.fragment
+def render_reaction_game():
+    st.subheader("⚡ Đo Tốc Độ Phản Xạ Thần Kinh")
+    st.caption("Liên hệ thực tế: Thời gian phản ứng của người lái xe khi gặp vật cản!")
+
+    if "react_state" not in st.session_state:
+        st.session_state.react_state = "idle"
+    if "best_react" not in st.session_state:
+        st.session_state.best_react = None
+
+    if st.session_state.best_react:
+        st.success(f"🏅 Kỷ lục nhanh nhất của bạn: **{st.session_state.best_react} ms**")
+
+    if st.session_state.react_state == "idle":
+        st.info("Bấm **Bắt đầu thử thách**, đợi màn hình chuyển sang **XANH LÁ** thì bấm **CHỐT NGAY!** thật nhanh.")
+        if st.button("🚦 Bắt đầu thử thách", type="primary", use_container_width=True):
+            st.session_state.react_state = "waiting"
+            st.rerun(scope="fragment")
+
+    elif st.session_state.react_state == "waiting":
+        st.warning("🛑 ĐÈN ĐỎ! Đừng bấm vội, hãy tập trung...")
+        time.sleep(random.uniform(1.5, 4.0))
+        st.session_state.start_time = time.time()
+        st.session_state.react_state = "ready"
+        st.rerun(scope="fragment")
+
+    elif st.session_state.react_state == "ready":
+        st.success("🟢 ĐÈN XANH RỒI! BẤM NGAY!!!")
+        if st.button("⚡ CHỐT NGAY!", type="primary", use_container_width=True):
+            react_ms = int((time.time() - st.session_state.start_time) * 1000)
+            st.session_state.last_react = react_ms
+            if st.session_state.best_react is None or react_ms < st.session_state.best_react:
+                st.session_state.best_react = react_ms
+            st.session_state.react_state = "result"
+            st.rerun(scope="fragment")
+
+    elif st.session_state.react_state == "result":
+        ms = st.session_state.last_react
+        dist_m = round((60 / 3.6) * (ms / 1000), 2)
+        if ms < 220:
+            rank = "🚀 Phản xạ siêu phàm (Cỡ tay đua F1)!"
+        elif ms < 320:
+            rank = "⚡ Phản xạ rất nhanh!"
+        elif ms < 450:
+            rank = "👍 Tốc độ bình thường."
+        else:
+            rank = "🐢 Hơi chậm rồi, thử lại nhé!"
+
+        st.metric("Thời gian phản xạ của bạn", f"{ms} ms", rank)
+        st.info(f"🚗 **Góc Vật lí:** Nếu đang chạy xe máy ở tốc độ **60 km/h**, trong lúc bạn chưa kịp bóp phanh, xe đã lao đi thêm được **{dist_m} mét**!")
+        if st.button("🔄 Chơi lại lần nữa", use_container_width=True):
+            st.session_state.react_state = "idle"
+            st.rerun(scope="fragment")
+
+
+# --- GAME 3: THỬ THÁCH ĐÚNG / SAI ---
+@st.fragment
+def render_quiz_game():
+    st.subheader("🧠 Thử Thách Đúng / Sai Vật Lí")
+    questions = [
+        ("Từ thông qua một khung dây kín đạt giá trị lớn nhất khi mặt phẳng khung dây song song với các đường sức từ.", False, "Sai! Khi mặt phẳng khung dây song song với đường sức từ thì không có đường sức nào xuyên qua (Từ thông = 0)."),
+        ("Nhiệt độ không độ tuyệt đối (0 K) tương ứng với -273,15°C.", True, "Đúng! Đây là mốc nhiệt độ thấp nhất về mặt lí thuyết."),
+        ("Phi hành gia trên trạm vũ trụ lơ lửng là vì ở độ cao đó lực hấp dẫn của Trái Đất bằng 0.", False, "Sai! Trọng lực vẫn còn khá lớn, họ lơ lửng là do trạm vũ trụ và người đang cùng rơi tự do quanh Trái Đất."),
+        ("Dòng điện cảm ứng chỉ xuất hiện trong mạch kín khi có sự biến thiên của từ thông qua mạch đó.", True, "Đúng! Nếu từ thông không đổi thì không có dòng điện cảm ứng."),
+        ("Áp suất của một lượng khí lí tưởng xác định tỉ lệ nghịch với thể tích khi nhiệt độ không đổi (Định luật Boyle).", True, "Đúng! Công thức p.V = hằng số."),
+        ("Trong quá trình nóng chảy của nước đá tinh khiết ở áp suất chuẩn, nhiệt độ của hỗn hợp nước và đá tăng liên tục.", False, "Sai! Trong suốt quá trình nóng chảy, nhiệt độ của nước đá tinh khiết giữ nguyên không đổi ở 0°C."),
+        ("Tia phóng xạ Alpha (α) có khả năng đâm xuyên mạnh nhất, có thể xuyên qua lớp chì dày vài cm.", False, "Sai! Tia Gamma (γ) mới đâm xuyên mạnh nhất; tia Alpha bị chặn lại dễ dàng bởi một tờ giấy."),
+        ("Khi đun nước trên đỉnh núi cao, nước sẽ sôi ở nhiệt độ thấp hơn 100°C.", True, "Đúng! Lên cao áp suất khí quyển giảm nên nhiệt độ sôi của nước giảm theo.")
+    ]
+    if "q_idx" not in st.session_state:
+        st.session_state.q_idx = 0
+        st.session_state.q_streak = 0
+        st.session_state.q_feedback = None
+
+    st.caption(f"🔥 Chuỗi trả lời đúng liên tiếp: **{st.session_state.q_streak} câu**")
+    q_text, ans, exp = questions[st.session_state.q_idx]
+    with st.container(border=True):
+        st.markdown(f"#### ❓ {q_text}")
+
+    c1, c2 = st.columns(2)
+    if c1.button("✅ ĐÚNG", use_container_width=True):
+        if ans is True:
+            st.session_state.q_streak += 1
+            st.session_state.q_feedback = ("success", f"Chính xác! {exp}")
+        else:
+            st.session_state.q_streak = 0
+            st.session_state.q_feedback = ("error", f"Sai mất rồi! {exp}")
+        st.session_state.q_idx = (st.session_state.q_idx + 1) % len(questions)
+        st.rerun(scope="fragment")
+
+    if c2.button("❌ SAI", use_container_width=True):
+        if ans is False:
+            st.session_state.q_streak += 1
+            st.session_state.q_feedback = ("success", f"Chính xác! {exp}")
+        else:
+            st.session_state.q_streak = 0
+            st.session_state.q_feedback = ("error", f"Sai mất rồi! {exp}")
+        st.session_state.q_idx = (st.session_state.q_idx + 1) % len(questions)
+        st.rerun(scope="fragment")
+
+    if st.session_state.q_feedback:
+        ftype, fmsg = st.session_state.q_feedback
+        if ftype == "success":
+            st.success(fmsg)
+        else:
+            st.error(fmsg)
+
+
+# --- GIAO DIỆN CHỌN GAME TRONG TAB 6 ---
 with tab6:
-    st.header("🎮 Mini Game: Pháo Thủ Vật Lí")
-    st.caption("Vận dụng công thức tầm xa ném xiên L = (v₀² · sin 2α) / g để bắn trúng mục tiêu!")
-    render_physics_game()
+    st.header("🎮 Khu Vui Chơi & Thử Thách Vật Lí")
+    game_choice = st.radio(
+        "Chọn trò chơi bạn muốn thử sức:",
+        [
+            "🎯 Pháo Thủ Vật Lí (Ném xiên)", 
+            "⚡ Đo Tốc Độ Phản Xạ", 
+            "🧠 Thử Thách Đúng / Sai"
+        ],
+        horizontal=True
+    )
+    st.divider()
+    
+    if "Pháo Thủ" in game_choice:
+        render_physics_game()
+    elif "Phản Xạ" in game_choice:
+        render_reaction_game()
+    else:
+        render_quiz_game()
+
