@@ -123,6 +123,36 @@ def init_connection():
 supabase: Client = init_connection()
 BUCKET_NAME = "videos"
 
+# --- THANH THỐNG KÊ TỔNG QUAN ---
+try:
+    _les_cnt = len(supabase.table("physics_lessons").select("id").execute().data)
+    _vid_data = supabase.table("physics_videos").select("likes").execute().data
+    _vid_cnt = len(_vid_data)
+    _like_cnt = sum((v.get("likes") or 0) for v in _vid_data)
+except Exception:
+    _les_cnt, _vid_cnt, _like_cnt = 0, 0, 0
+
+st.markdown(f"""
+<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;">
+    <div style="flex: 1; min-width: 140px; background: rgba(255,255,255,0.85); padding: 12px 16px; border-radius: 16px; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+        <div style="font-size: 22px; font-weight: 800; color: #3b82f6;">📚 {_les_cnt}</div>
+        <div style="font-size: 13px; color: #64748b; font-weight: 600;">Bài lý thuyết</div>
+    </div>
+    <div style="flex: 1; min-width: 140px; background: rgba(255,255,255,0.85); padding: 12px 16px; border-radius: 16px; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+        <div style="font-size: 22px; font-weight: 800; color: #6366f1;">🎬 {_vid_cnt}</div>
+        <div style="font-size: 13px; color: #64748b; font-weight: 600;">Video thí nghiệm</div>
+    </div>
+    <div style="flex: 1; min-width: 140px; background: rgba(255,255,255,0.85); padding: 12px 16px; border-radius: 16px; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+        <div style="font-size: 22px; font-weight: 800; color: #ec4899;">❤️ {_like_cnt}</div>
+        <div style="font-size: 13px; color: #64748b; font-weight: 600;">Lượt yêu thích</div>
+    </div>
+    <div style="flex: 1; min-width: 140px; background: rgba(255,255,255,0.85); padding: 12px 16px; border-radius: 16px; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.03);">
+        <div style="font-size: 22px; font-weight: 800; color: #10b981;">🎮 4</div>
+        <div style="font-size: 13px; color: #64748b; font-weight: 600;">Thí nghiệm & Game</div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
 # --- EASTER EGG & CHẾ ĐỘ QUẢN TRỊ (ADMIN) ---
 # --- THANH SIDEBAR: TRẠM TIỆN ÍCH VẬT LÍ + EASTER EGG + ADMIN ---
 with st.sidebar:
@@ -155,6 +185,44 @@ with st.sidebar:
             st.success(f"Kết quả: **{round(val_in + 273.15, 2)} K**")
         else:
             st.success(f"Kết quả: **{round(val_in / 3.6, 2)} m/s**")
+
+    # 2.5. Sổ tay tra cứu nhanh công thức Vật lí 12
+    with st.expander("📖 Sổ tay Công thức Vật lí 12"):
+        chap = st.selectbox("Chọn chương:", [
+            "1. Vật lí nhiệt",
+            "2. Khí lí tưởng",
+            "3. Từ trường & Cảm ứng",
+            "4. Vật lí hạt nhân"
+        ], label_visibility="collapsed")
+
+        if "nhiệt" in chap:
+            st.markdown("""
+            * **Nhiệt lượng:** $Q = m \\cdot c \\cdot \\Delta T$
+            * **Nóng chảy:** $Q = \\lambda \\cdot m$
+            * **Hóa hơi:** $Q = L \\cdot m$
+            * **Định luật I NĐLH:** $\\Delta U = A + Q$
+            """)
+        elif "Khí" in chap:
+            st.markdown("""
+            * **Đẳng nhiệt (Boyle):** $p_1 V_1 = p_2 V_2$
+            * **Đẳng áp (Charles):** $\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$
+            * **PT trạng thái:** $pV = nRT$ ($R = 8,31$)
+            * **Động năng TB:** $\\overline{E}_d = \\frac{3}{2}kT$
+            """)
+        elif "Từ trường" in chap:
+            st.markdown("""
+            * **Lực từ:** $F = B \\cdot I \\cdot l \\cdot \\sin\\alpha$
+            * **Từ thông:** $\\Phi = N \\cdot B \\cdot S \\cdot \\cos\\alpha$
+            * **Suất ĐĐ cảm ứng:** $e_c = -\\frac{\\Delta\\Phi}{\\Delta t}$
+            * **Giá trị hiệu dụng:** $I = \\frac{I_0}{\\sqrt{2}}$; $U = \\frac{U_0}{\\sqrt{2}}$
+            """)
+        else:
+            st.markdown("""
+            * **Hệ thức Einstein:** $E = m \\cdot c^2$
+            * **Độ hụt khối:** $\\Delta m = Z m_p + (A-Z) m_n - m_X$
+            * **Năng lượng LK:** $W_{lk} = \\Delta m \\cdot c^2$
+            * **Định luật phóng xạ:** $N = N_0 \\cdot 2^{-t/T}$
+            """)
 
     st.divider()
 
@@ -200,6 +268,7 @@ with st.sidebar:
         <div class="snowflake-phys" style="left: 83%; animation-duration: 5.5s; animation-delay: 1.8s;">🔭</div>
         <div class="snowflake-phys" style="left: 92%; animation-duration: 8.5s; animation-delay: 0.8s;">E=mc²</div>
         """, unsafe_allow_html=True)
+
     # 4. Phần Credits (Ghi nhận tác giả & Tester)
     with st.container(border=True):
         st.markdown("### 🏆 Credits & Đội ngũ")
