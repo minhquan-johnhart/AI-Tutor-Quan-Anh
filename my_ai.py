@@ -240,7 +240,7 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "🎬 Video nhóm", 
     "📈 Vẽ đồ thị", 
     "💬 Góc phản biện",
-    "🎮 Mini Game"
+    "🎮 Vận dụng & Thử thách"
 ])
 
 # ==========================================
