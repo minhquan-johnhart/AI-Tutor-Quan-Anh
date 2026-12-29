@@ -216,14 +216,23 @@ if "rated_videos" not in st.session_state:
     st.session_state.rated_videos = set()
 
 # --- POP-UP BẢO TRÌ HẸN GIỜ MỞ LẠI 21:05 ---
-@st.dialog("🛠️ Hệ thống đang kiểm tra định kỳ")
-def show_maintenance():
-    st.warning("Trang web hiện đang tạm đóng để Admin kiểm tra và tối ưu hệ thống lưu trữ.")
-    st.info("⏰ **Thời gian mở lại dự kiến:** **21:05 tối nay (29/12)**.\n\nCác bạn vui lòng quay lại sau ít phút nhé!")
+@st.dialog("📢 Lưu ý trước khi nộp video thí nghiệm")
+def show_upload_notice():
+    st.markdown("""
+    Chào mừng bạn đến với trang nộp sản phẩm Vật lí! Hệ thống đã được nâng cấp máy chủ mới rộng rãi hơn, các nhóm lưu ý quy định nộp bài:
+    
+    * ⏱️ **Thời lượng:** Khuyến khích video ngắn gọn, súc tích (**dưới 5 phút**).
+    * 📦 **Dung lượng:** Hỗ trợ file tải lên **tối đa 90MB** (nên xuất chuẩn **720p hoặc 1080p** để hình ảnh thí nghiệm rõ nét nhất).
+    * ✅ **Kiểm tra bài nộp:** Sau khi tải lên thành công sẽ có đội ngũ **Tester kiểm tra giúp**, các nhóm không cần bấm phát đi phát lại nhiều lần nhé!
+    
+    Chúc các nhóm hoàn thành tốt sản phẩm!
+    """)
+    if st.button("Đã hiểu", type="primary", use_container_width=True):
+        st.rerun()
 
-if not is_teacher:
-    show_maintenance()
-    st.stop()
+if "has_seen_notice" not in st.session_state:
+    st.session_state.has_seen_notice = True
+    show_upload_notice()
 
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "📚 Lý thuyết", 
