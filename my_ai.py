@@ -260,17 +260,26 @@ with tab1:
 
     lessons = supabase.table("physics_lessons").select("*").order("id", desc=True).execute().data
     if lessons:
-        for item in lessons:
-            with st.expander(f"📖 {item['title']}", expanded=False):
-                st.markdown(item["content"])
-                if is_teacher:
-                    st.divider()
-                    if st.button("🗑️ Xóa bài lý thuyết này", key=f"del_les_{item['id']}"):
-                        supabase.table("physics_lessons").delete().eq("id", item["id"]).execute()
-                        st.rerun()
+        # Thanh tìm kiếm bài học
+        search_q = st.text_input("🔍 Tìm kiếm nhanh bài học (VD: Từ thông, Boyle, Nhiệt...):", placeholder="Nhập từ khóa để lọc bài...")
+        filtered_lessons = [
+            item for item in lessons 
+            if search_q.lower() in item["title"].lower() or search_q.lower() in item["content"].lower()
+        ] if search_q else lessons
+
+        if filtered_lessons:
+            for item in filtered_lessons:
+                with st.expander(f"📖 {item['title']}", expanded=False):
+                    st.markdown(item["content"])
+                    if is_teacher:
+                        st.divider()
+                        if st.button("🗑️ Xóa bài lý thuyết này", key=f"del_les_{item['id']}"):
+                            supabase.table("physics_lessons").delete().eq("id", item["id"]).execute()
+                            st.rerun()
+        else:
+            st.warning(f"Không tìm thấy bài học nào khớp với từ khóa '{search_q}'.")
     else:
         st.info("Chưa có bài học nào. Hãy thêm bài đầu tiên!")
-
 # ==========================================
 # TAB 2: LUYỆN TẬP (FILE .TXT - XEM TRƯỚC & TẢI VỀ)
 # ==========================================
@@ -478,6 +487,8 @@ with tab3:
 # ==========================================
 # TAB 4: VẼ ĐỒ THỊ VẬT LÍ (ĐA CHUYÊN ĐỀ + THẺ CARD NỔI)
 # ==========================================
+import io
+
 with tab4:
     st.header("📈 Công cụ Mô phỏng & Vẽ đồ thị Vật lí")
     col_ctrl, col_plot = st.columns((1, 2))
@@ -500,9 +511,9 @@ with tab4:
                 T2 = st.slider("Nhiệt độ so sánh T2 (K)", 100, 1000, 600)
                 V_max = st.slider("Thể tích khảo sát tối đa (Lít)", 5.0, 50.0, 20.0)
                 
-                x_val = np.linspace(1.0, V_max, 400) # Thể tích V (Lít) -> đổi ra m^3 nhân 1e-3
+                x_val = np.linspace(1.0, V_max, 400)
                 R = 8.31
-                y_val = (n_mol * R * T1) / (x_val * 1e-3) / 1e5 # Áp suất tính theo atm/bar (10^5 Pa)
+                y_val = (n_mol * R * T1) / (x_val * 1e-3) / 1e5
                 y_val2 = (n_mol * R * T2) / (x_val * 1e-3) / 1e5
                 
                 x_label = "Thể tích V (Lít)"
@@ -513,11 +524,10 @@ with tab4:
                 m_kg = st.number_input("Khối lượng nước đá m (kg)", min_value=0.1, value=1.0, step=0.1)
                 t_start = st.slider("Nhiệt độ ban đầu của nước đá (°C)", -40, -5, -20)
                 
-                # Các hằng số nhiệt của nước: c_đá = 2100, lambda = 3.34e5, c_nước = 4180, L = 2.26e6
-                Q1 = m_kg * 2100 * (0 - t_start) / 1000 # kJ
-                Q2 = Q1 + (m_kg * 334) # kJ (nóng chảy xong)
-                Q3 = Q2 + (m_kg * 4180 * 100) / 1000 # kJ (đạt 100°C)
-                Q4 = Q3 + (m_kg * 2260) # kJ (hóa hơi hoàn toàn)
+                Q1 = m_kg * 2100 * (0 - t_start) / 1000
+                Q2 = Q1 + (m_kg * 334)
+                Q3 = Q2 + (m_kg * 4180 * 100) / 1000
+                Q4 = Q3 + (m_kg * 2260)
                 
                 x_val = np.array([0, Q1, Q2, Q3, Q4])
                 y_val = np.array([t_start, 0, 0, 100, 100])
@@ -590,7 +600,6 @@ with tab4:
                             arrowprops=dict(arrowstyle="->", color="gray"), fontsize=9, ha="center")
             elif "Vật lí hạt nhân" in preset:
                 ax.plot(x_val, y_val, color="#7c3aed", linewidth=2.5, label="Số hạt còn lại N(t)")
-                # Đánh dấu điểm tại t = T_half
                 if T_half <= t_max:
                     ax.scatter([T_half], [N0/2], color="#dc2626", zorder=5)
                     ax.vlines(T_half, 0, N0/2, colors="#dc2626", linestyles="dotted")
@@ -607,6 +616,17 @@ with tab4:
             ax.axhline(0, color="black", linewidth=0.8)
             st.pyplot(fig)
 
+            # --- NÚT TẢI ẢNH ĐỒ THỊ CHẤT LƯỢNG CAO ---
+            buf = io.BytesIO()
+            fig.savefig(buf, format="png", dpi=300, bbox_inches="tight")
+            st.download_button(
+                label="📥 Tải ảnh đồ thị chất lượng cao (.PNG)",
+                data=buf.getvalue(),
+                file_name="do_thi_vat_li.png",
+                mime="image/png",
+                use_container_width=True
+            )
+            plt.close(fig)
 # ==========================================
 # TAB 5: GÓC PHẢN BIỆN
 # ==========================================
