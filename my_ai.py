@@ -1047,6 +1047,68 @@ def render_nuclear_game():
                 st.info("🎉 **CHÚC MỪNG!** Bạn đã nạp đầy 100% năng lượng cho Lò Phản Ứng Hạt Nhân!")
         else:
             st.error(mtext)
+# --- 5. GAME THỬ THÁCH BÌNH KHÍ LÍ TƯỞNG (VẬT LÍ 12 - ĐỊNH LUẬT CHARLES) ---
+@st.fragment
+def render_gas_game():
+    st.subheader("🔥 Thử Thách Bình Khí Lí Tưởng (Vật lí 12)")
+    st.caption("Áp dụng định luật Charles (p1/T1 = p2/T2): Đun nóng bình khí để đạt áp suất cao nhất mà KHÔNG làm nổ bình!")
+
+    if "gas_p1" not in st.session_state:
+        st.session_state.gas_p1 = 1.0
+        st.session_state.gas_t1 = 300
+        st.session_state.gas_limit = round(random.uniform(2.2, 3.2), 2)
+        st.session_state.gas_score = 0
+        st.session_state.gas_status = "playing"
+
+    c_top1, c_top2 = st.columns([2, 1])
+    with c_top1:
+        st.warning(f"⚠️ **Ngưỡng chịu đựng tối đa của vỏ bình:** **{st.session_state.gas_limit} atm** (Vượt mức này bình sẽ NỔ!)")
+    with c_top2:
+        st.success(f"🏆 **Điểm tích lũy:** {st.session_state.gas_score} điểm")
+
+    with st.container(border=True):
+        m1, m2 = st.columns(2)
+        m1.metric("🌡️ Nhiệt độ hiện tại (T1)", f"{st.session_state.gas_t1} K")
+        m2.metric("⏲️ Áp suất hiện tại (p1)", f"{st.session_state.gas_p1} atm")
+        danger_ratio = min(1.0, st.session_state.gas_p1 / st.session_state.gas_limit)
+        st.progress(danger_ratio, text=f"Mức độ căng thẳng của bình: {int(danger_ratio * 100)}%")
+
+    if st.session_state.gas_status == "playing":
+        add_temp = st.slider("🔥 Chọn mức tăng nhiệt độ dT (Kelvin) để đun tiếp:", min_value=20, max_value=250, value=60, step=10)
+        col_b1, col_b2 = st.columns(2)
+        heat_btn = col_b1.button("🔥 ĐUN NÓNG BÌNH KHÍ!", type="primary", use_container_width=True)
+        cash_out = col_b2.button("💰 Chốt điểm & Đổi bình mới", use_container_width=True)
+
+        if heat_btn:
+            t2 = st.session_state.gas_t1 + add_temp
+            p2 = round(st.session_state.gas_p1 * (t2 / st.session_state.gas_t1), 2)
+            if p2 > st.session_state.gas_limit:
+                st.session_state.gas_p1 = p2
+                st.session_state.gas_t1 = t2
+                st.session_state.gas_status = "exploded"
+                st.rerun(scope="fragment")
+            else:
+                gained = int((p2 / st.session_state.gas_limit) * 15)
+                st.session_state.gas_p1 = p2
+                st.session_state.gas_t1 = t2
+                st.session_state.gas_score += gained
+                st.toast(f"An toàn! Áp suất lên {p2} atm (+{gained} điểm)", icon="✅")
+                st.rerun(scope="fragment")
+
+        if cash_out:
+            st.balloons()
+            st.session_state.gas_p1 = 1.0
+            st.session_state.gas_t1 = 300
+            st.session_state.gas_limit = round(random.uniform(2.2, 3.2), 2)
+            st.rerun(scope="fragment")
+    else:
+        st.error(f"💥 **BÙM! BÌNH KHÍ ĐÃ NỔ TUNG!** Áp suất đạt **{st.session_state.gas_p1} atm** (vượt ngưỡng {st.session_state.gas_limit} atm ở {st.session_state.gas_t1} K).")
+        if st.button("🔄 Thử lại với bình mới", type="primary", use_container_width=True):
+            st.session_state.gas_p1 = 1.0
+            st.session_state.gas_t1 = 300
+            st.session_state.gas_limit = round(random.uniform(2.2, 3.2), 2)
+            st.session_state.gas_status = "playing"
+            st.rerun(scope="fragment")
 
 # --- GIAO DIỆN CHỌN CHẾ ĐỘ TRONG TAB 6 ---
 with tab6:
@@ -1055,6 +1117,7 @@ with tab6:
         "Chọn mô phỏng hoặc trò chơi bạn muốn trải nghiệm:",
         [
             "🧲 Thí nghiệm Cảm ứng điện từ",
+            "🔥 Thử Thách Bình Khí Lí Tưởng",
             "🎯 Pháo Thủ Ném Xiên",
             "⚡ Đo Phản Xạ (1ms)",
             "☢️ Lò Phản Ứng Hạt Nhân"
@@ -1065,6 +1128,8 @@ with tab6:
     
     if "Cảm ứng" in game_choice:
         render_faraday_lab()
+    elif "Bình Khí" in game_choice:
+        render_gas_game()
     elif "Pháo Thủ" in game_choice:
         render_physics_game()
     elif "Phản Xạ" in game_choice:
