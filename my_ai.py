@@ -725,60 +725,16 @@ def render_physics_game():
 
 
 # --- GAME 2: ĐO TỐC ĐỘ PHẢN XẠ ---
+import streamlit.components.v1 as components
+
+# --- GAME 2: ĐO TỐC ĐỘ PHẢN XẠ ---
 @st.fragment
 def render_reaction_game():
-    st.subheader("⚡ Đo Tốc Độ Phản Xạ Thần Kinh")
+    st.subheader("⚡ Đo Tốc Độ Phản Xạ Thần Kinh (Độ chính xác 1ms)")
     st.caption("Liên hệ thực tế: Thời gian phản ứng của người lái xe khi gặp vật cản!")
-
-    if "react_state" not in st.session_state:
-        st.session_state.react_state = "idle"
-    if "best_react" not in st.session_state:
-        st.session_state.best_react = None
-
-    if st.session_state.best_react:
-        st.success(f"🏅 Kỷ lục nhanh nhất của bạn: **{st.session_state.best_react} ms**")
-
-    if st.session_state.react_state == "idle":
-        st.info("Bấm **Bắt đầu thử thách**, đợi màn hình chuyển sang **XANH LÁ** thì bấm **CHỐT NGAY!** thật nhanh.")
-        if st.button("🚦 Bắt đầu thử thách", type="primary", use_container_width=True):
-            st.session_state.react_state = "waiting"
-            st.rerun(scope="fragment")
-
-    elif st.session_state.react_state == "waiting":
-        st.warning("🛑 ĐÈN ĐỎ! Đừng bấm vội, hãy tập trung...")
-        time.sleep(random.uniform(1.5, 4.0))
-        st.session_state.start_time = time.time()
-        st.session_state.react_state = "ready"
-        st.rerun(scope="fragment")
-
-    elif st.session_state.react_state == "ready":
-        st.success("🟢 ĐÈN XANH RỒI! BẤM NGAY!!!")
-        if st.button("⚡ CHỐT NGAY!", type="primary", use_container_width=True):
-            react_ms = int((time.time() - st.session_state.start_time) * 1000)
-            st.session_state.last_react = react_ms
-            if st.session_state.best_react is None or react_ms < st.session_state.best_react:
-                st.session_state.best_react = react_ms
-            st.session_state.react_state = "result"
-            st.rerun(scope="fragment")
-
-    elif st.session_state.react_state == "result":
-        ms = st.session_state.last_react
-        dist_m = round((60 / 3.6) * (ms / 1000), 2)
-        if ms < 220:
-            rank = "🚀 Phản xạ siêu phàm (Cỡ tay đua F1)!"
-        elif ms < 320:
-            rank = "⚡ Phản xạ rất nhanh!"
-        elif ms < 450:
-            rank = "👍 Tốc độ bình thường."
-        else:
-            rank = "🐢 Hơi chậm rồi, thử lại nhé!"
-
-        st.metric("Thời gian phản xạ của bạn", f"{ms} ms", rank)
-        st.info(f"🚗 **Góc Vật lí:** Nếu đang chạy xe máy ở tốc độ **60 km/h**, trong lúc bạn chưa kịp bóp phanh, xe đã lao đi thêm được **{dist_m} mét**!")
-        if st.button("🔄 Chơi lại lần nữa", use_container_width=True):
-            st.session_state.react_state = "idle"
-            st.rerun(scope="fragment")
-
+    
+    react_html = '<div id="box" onclick="handleClick()" style="width:100%; height:260px; background:#3b82f6; color:white; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; user-select:none; font-family:sans-serif; text-align:center; padding:20px; box-sizing:border-box; box-shadow: 0 8px 20px rgba(0,0,0,0.12);"><h2 id="title" style="margin:0 0 10px 0; font-size:28px;">🚦 Bấm vào khung này để bắt đầu</h2><p id="sub" style="margin:0; font-size:16px; opacity:0.95;">Khi khung chuyển sang màu XANH LÁ, hãy bấm thật nhanh!</p></div><script>let state="idle", startTime=0, timer=null, best=null; const box=document.getElementById("box"), title=document.getElementById("title"), sub=document.getElementById("sub"); function handleClick(){ if(state==="idle" || state==="result"){ state="waiting"; box.style.background="#ef4444"; title.innerText="🛑 ĐÈN ĐỎ! Đợi màu xanh..."; sub.innerText="Đừng bấm vội kẻo phạm quy!"; let delay=Math.floor(Math.random()*2500)+1500; timer=setTimeout(()=>{ state="ready"; box.style.background="#22c55e"; title.innerText="🟢 BẤM NGAY!!!"; sub.innerText=""; startTime=performance.now(); }, delay); } else if(state==="waiting"){ clearTimeout(timer); state="result"; box.style.background="#f59e0b"; title.innerText="⚠️ BẤM SỚM RỒI!"; sub.innerText="Đèn chưa xanh mà! Bấm vào đây để thử lại."; } else if(state==="ready"){ let ms=Math.round(performance.now()-startTime); if(best===null || ms<best) best=ms; let dist=((60/3.6)*(ms/1000)).toFixed(2); let rank=ms<200?"🚀 Siêu nhân (Tay đua F1)":(ms<280?"⚡ Rất nhanh":(ms<380?"👍 Bình thường":"🐢 Hơi chậm")); state="result"; box.style.background="#3b82f6"; title.innerText=ms+" ms — "+rank; sub.innerText="Kỷ lục: "+best+" ms | Ở vận tốc 60 km/h, xe đã lao đi "+dist+" mét! (Bấm để chơi lại)"; } }</script>'
+    components.html(react_html, height=280)
 
 # --- GAME 3: THỬ THÁCH ĐÚNG / SAI ---
 @st.fragment
