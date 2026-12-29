@@ -225,13 +225,13 @@ if not is_teacher:
     show_maintenance()
     st.stop()
 
-# 5 Tab chức năng chính
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "📚 Lý thuyết", 
     "📝 Luyện tập (.TXT)",
     "🎬 Video nhóm", 
     "📈 Vẽ đồ thị", 
-    "💬 Góc phản biện"
+    "💬 Góc phản biện",
+    "🎮 Mini Game"
 ])
 
 # ==========================================
@@ -640,3 +640,75 @@ with tab5:
                         st.rerun()
     else:
         st.info("Chưa có thảo luận nào. Hãy đặt câu hỏi mở đầu!")
+        
+@st.fragment
+def render_physics_game():
+    if "target_x" not in st.session_state:
+        st.session_state.target_x = random.randint(30, 90)
+    if "game_score" not in st.session_state:
+        st.session_state.game_score = 0
+
+    col_info1, col_info2 = st.columns([2, 1])
+    with col_info1:
+        st.info(f"🎯 **Mục tiêu hiện tại:** Cách bệ phóng **{st.session_state.target_x} mét** (Bán kính trúng: ±3m)")
+    with col_info2:
+        st.success(f"🏆 **Điểm của bạn:** {st.session_state.game_score} điểm")
+
+    c1, c2 = st.columns(2)
+    with c1:
+        v0 = st.slider("🚀 Vận tốc ban đầu v₀ (m/s):", min_value=10, max_value=40, value=25)
+    with c2:
+        angle = st.slider("📐 Góc bắn α (độ):", min_value=10, max_value=80, value=45)
+
+    col_btn1, col_btn2 = st.columns([1, 1])
+    fire = col_btn1.button("🔥 KHAI HỎA!", type="primary", use_container_width=True)
+    new_target = col_btn2.button("🔄 Đổi mục tiêu khác", use_container_width=True)
+
+    if new_target:
+        st.session_state.target_x = random.randint(30, 95)
+        st.rerun(scope="fragment")
+
+    # Tính toán quỹ đạo ném xiên (g = 9.8 m/s²)
+    g = 9.8
+    rad = np.radians(angle)
+    t_flight = (2 * v0 * np.sin(rad)) / g
+    t = np.linspace(0, t_flight, num=100)
+    x = v0 * np.cos(rad) * t
+    y = v0 * np.sin(rad) * t - 0.5 * g * (t ** 2)
+    x_land = x[-1]
+
+    # Vẽ đồ thị quỹ đạo
+    fig, ax = plt.subplots(figsize=(8, 3.5))
+    ax.plot(x, y, color="#3b82f6", linewidth=2.5, label="Quỹ đạo đạn")
+    ax.scatter([0], [0], color="#1e293b", s=100, label="Bệ phóng", zorder=5)
+    ax.scatter([st.session_state.target_x], [0], color="#ef4444", s=180, marker="X", label="Mục tiêu", zorder=5)
+    
+    if fire:
+        ax.scatter([x_land], [0], color="#f59e0b", s=120, label=f"Điểm rơi ({x_land:.1f}m)", zorder=6)
+
+    ax.axhline(0, color="#64748b", linewidth=1.2)
+    ax.set_xlim(-5, 110)
+    ax.set_ylim(-2, 45)
+    ax.set_xlabel("Tầm xa x (m)")
+    ax.set_ylabel("Độ cao y (m)")
+    ax.grid(True, linestyle="--", alpha=0.4)
+    ax.legend(loc="upper right")
+    st.pyplot(fig)
+    plt.close(fig)
+
+    if fire:
+        diff = abs(x_land - st.session_state.target_x)
+        if diff <= 3.0:
+            st.balloons()
+            st.success(f"💥 **TRÚNG HỒNG TÂM!** Đạn rơi ở **{x_land:.1f}m** (Lệch {diff:.1f}m). +10 điểm!")
+            st.session_state.game_score += 10
+            st.session_state.target_x = random.randint(30, 95)
+        elif x_land < st.session_state.target_x:
+            st.warning(f"📉 **Hơi non rồi!** Đạn rơi ở **{x_land:.1f}m** (Thiếu {diff:.1f}m nữa mới tới mục tiêu).")
+        else:
+            st.warning(f"📈 **Bắn lố rồi!** Đạn bay tận **{x_land:.1f}m** (Vượt quá {diff:.1f}m).")
+
+with tab6:
+    st.header("🎮 Mini Game: Pháo Thủ Vật Lí")
+    st.caption("Vận dụng công thức tầm xa ném xiên L = (v₀² · sin 2α) / g để bắn trúng mục tiêu!")
+    render_physics_game()
