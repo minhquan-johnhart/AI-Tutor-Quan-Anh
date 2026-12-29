@@ -791,23 +791,165 @@ def render_quiz_game():
 
 
 # --- GIAO DIỆN CHỌN GAME TRONG TAB 6 ---
+import streamlit.components.v1 as components
+
+# ==========================================
+# TAB 6: PHÒNG THÍ NGHIỆM ẢO VÀ MINI GAME VẬT LÍ 12
+# ==========================================
+
+# --- 1. PHÒNG THÍ NGHIỆM CẢM ỨNG ĐIỆN TỪ (HTML5 CANVAS) ---
+@st.fragment
+def render_faraday_lab():
+    st.subheader("🧲 Phòng Thí Nghiệm Ảo: Cảm Ứng Điện Từ (Bài 16)")
+    st.caption("Dùng chuột (hoặc ngón tay) kéo thanh nam châm chạy qua chạy lại xuyên qua ống dây để quan sát dòng điện cảm ứng!")
+    
+    lab_html = '<div style="background:#0f172a; border-radius:16px; padding:16px; color:white; font-family:sans-serif; text-align:center; box-shadow: 0 8px 20px rgba(0,0,0,0.15);"><canvas id="sim" width="760" height="300" style="width:100%; max-width:760px; height:auto; background:#1e293b; border-radius:12px; cursor:grab; touch-action:none;"></canvas><div style="margin-top:10px; font-size:14px; color:#cbd5e1;">💡 <b>Gợi ý quan sát:</b> Kéo nam châm càng nhanh thì từ thông biến thiên càng mạnh &rarr; <b>Đèn càng sáng rực</b> và <b>kim điện kế lệch càng nhiều</b>. Dừng tay lại &rarr; Đèn tắt!</div></div><script>const c=document.getElementById("sim"), ctx=c.getContext("2d"); let magX=140, magY=190, dragging=false, lastX=140, emf=0; function getPos(e){ const r=c.getBoundingClientRect(); const clientX=e.touches?e.touches[0].clientX:e.clientX; return (clientX-r.left)*(c.width/r.width); } c.addEventListener("mousedown", e=>{ dragging=true; c.style.cursor="grabbing"; lastX=getPos(e); }); c.addEventListener("touchstart", e=>{ dragging=true; lastX=getPos(e); }, {passive:true}); window.addEventListener("mouseup", ()=>{ dragging=false; c.style.cursor="grab"; }); window.addEventListener("touchend", ()=>{ dragging=false; }); c.addEventListener("mousemove", e=>{ if(!dragging) return; let x=getPos(e); magX=Math.max(40, Math.min(c.width-180, x-70)); }); c.addEventListener("touchmove", e=>{ if(!dragging) return; let x=getPos(e); magX=Math.max(40, Math.min(c.width-180, x-70)); }, {passive:true}); function draw(){ ctx.clearRect(0,0,c.width,c.height); let vx=magX-lastX; lastX=magX; let dist=(magX+70)-480; let factor=Math.exp(-(dist*dist)/18000); let targetEmf=vx*factor*1.8; emf=emf*0.82+targetEmf*0.18; let brightness=Math.min(1, Math.abs(emf)/18); ctx.strokeStyle="#94a3b8"; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(410,190); ctx.lineTo(410,80); ctx.lineTo(550,80); ctx.lineTo(550,190); ctx.stroke(); if(brightness>0.05){ let grad=ctx.createRadialGradient(480,65,5,480,65,65*brightness+15); grad.addColorStop(0,"rgba(253,224,71,"+brightness+")"); grad.addColorStop(1,"rgba(253,224,71,0)"); ctx.fillStyle=grad; ctx.beginPath(); ctx.arc(480,65,80,0,Math.PI*2); ctx.fill(); } ctx.fillStyle=brightness>0.05?"rgba(254,240,138,"+(0.3+brightness*0.7)+")":"#334155"; ctx.beginPath(); ctx.arc(480,65,22,0,Math.PI*2); ctx.fill(); ctx.strokeStyle="#cbd5e1"; ctx.lineWidth=2; ctx.stroke(); ctx.fillStyle="#64748b"; ctx.fillRect(470,84,20,10); ctx.fillStyle="#0f172a"; ctx.beginPath(); ctx.arc(660,110,42,0,Math.PI*2); ctx.fill(); ctx.strokeStyle="#38bdf8"; ctx.lineWidth=3; ctx.stroke(); ctx.fillStyle="#94a3b8"; ctx.font="bold 12px sans-serif"; ctx.fillText("G (mA)",640,142); let angle=Math.max(-1.1, Math.min(1.1, emf*0.06)); ctx.strokeStyle="#ef4444"; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(660,115); ctx.lineTo(660+Math.sin(angle)*32, 115-Math.cos(angle)*32); ctx.stroke(); for(let i=0;i<6;i++){ let cx=410+i*24; ctx.strokeStyle="#d97706"; ctx.lineWidth=6; ctx.beginPath(); ctx.ellipse(cx,190,12,48,0,Math.PI*0.5,Math.PI*1.5); ctx.stroke(); } ctx.fillStyle="#ef4444"; ctx.fillRect(magX,magY-22,70,44); ctx.fillStyle="#3b82f6"; ctx.fillRect(magX+70,magY-22,70,44); ctx.strokeStyle="#ffffff"; ctx.lineWidth=2; ctx.strokeRect(magX,magY-22,140,44); ctx.fillStyle="white"; ctx.font="bold 18px sans-serif"; ctx.fillText("N",magX+28,magY+6); ctx.fillText("S",magX+98,magY+6); for(let i=0;i<6;i++){ let cx=410+i*24; ctx.strokeStyle="#f59e0b"; ctx.lineWidth=6; ctx.beginPath(); ctx.ellipse(cx,190,12,48,0,-Math.PI*0.5,Math.PI*0.5); ctx.stroke(); } requestAnimationFrame(draw); } draw();</script>'
+    components.html(lab_html, height=365)
+
+# --- 2. GAME PHÁO THỦ VẬT LÍ (NÉM XIÊN) ---
+@st.fragment
+def render_physics_game():
+    st.subheader("🎯 Pháo Thủ Vật Lí (Căn góc & Lực bắn)")
+    st.caption("Vận dụng công thức tầm xa ném xiên L = (v0^2 * sin 2a) / g để bắn trúng mục tiêu!")
+
+    if "target_x" not in st.session_state:
+        st.session_state.target_x = random.randint(30, 90)
+    if "game_score" not in st.session_state:
+        st.session_state.game_score = 0
+
+    col_info1, col_info2 = st.columns([2, 1])
+    with col_info1:
+        st.info(f"🎯 **Mục tiêu hiện tại:** Cách bệ phóng **{st.session_state.target_x} mét** (Bán kính trúng: ±3m)")
+    with col_info2:
+        st.success(f"🏆 **Điểm của bạn:** {st.session_state.game_score} điểm")
+
+    c1, c2 = st.columns(2)
+    with c1:
+        v0 = st.slider("🚀 Vận tốc ban đầu v0 (m/s):", min_value=10, max_value=40, value=25)
+    with c2:
+        angle = st.slider("📐 Góc bắn a (độ):", min_value=10, max_value=80, value=45)
+
+    col_btn1, col_btn2 = st.columns([1, 1])
+    fire = col_btn1.button("🔥 KHAI HỎA!", type="primary", use_container_width=True)
+    new_target = col_btn2.button("🔄 Đổi mục tiêu khác", use_container_width=True)
+
+    if new_target:
+        st.session_state.target_x = random.randint(30, 95)
+        st.rerun(scope="fragment")
+
+    g = 9.8
+    rad = np.radians(angle)
+    t_flight = (2 * v0 * np.sin(rad)) / g
+    t = np.linspace(0, t_flight, num=100)
+    x = v0 * np.cos(rad) * t
+    y = v0 * np.sin(rad) * t - 0.5 * g * (t ** 2)
+    x_land = x[-1]
+
+    fig, ax = plt.subplots(figsize=(8, 3.5))
+    ax.plot(x, y, color="#3b82f6", linewidth=2.5, label="Quỹ đạo đạn")
+    ax.scatter([0], [0], color="#1e293b", s=100, label="Bệ phóng", zorder=5)
+    ax.scatter([st.session_state.target_x], [0], color="#ef4444", s=180, marker="X", label="Mục tiêu", zorder=5)
+    
+    if fire:
+        ax.scatter([x_land], [0], color="#f59e0b", s=120, label=f"Điểm rơi ({x_land:.1f}m)", zorder=6)
+
+    ax.axhline(0, color="#64748b", linewidth=1.2)
+    ax.set_xlim(-5, 110)
+    ax.set_ylim(-2, 45)
+    ax.set_xlabel("Tầm xa x (m)")
+    ax.set_ylabel("Độ cao y (m)")
+    ax.grid(True, linestyle="--", alpha=0.4)
+    ax.legend(loc="upper right")
+    st.pyplot(fig)
+    plt.close(fig)
+
+    if fire:
+        diff = abs(x_land - st.session_state.target_x)
+        if diff <= 3.0:
+            st.balloons()
+            st.success(f"💥 **TRÚNG HỒNG TÂM!** Đạn rơi ở **{x_land:.1f}m** (Lệch {diff:.1f}m). +10 điểm!")
+            st.session_state.game_score += 10
+            st.session_state.target_x = random.randint(30, 95)
+        elif x_land < st.session_state.target_x:
+            st.warning(f"📉 **Hơi non rồi!** Đạn rơi ở **{x_land:.1f}m** (Thiếu {diff:.1f}m nữa mới tới mục tiêu).")
+        else:
+            st.warning(f"📈 **Bắn lố rồi!** Đạn bay tận **{x_land:.1f}m** (Vượt quá {diff:.1f}m).")
+
+# --- 3. GAME ĐO TỐC ĐỘ PHẢN XẠ (1MS) ---
+@st.fragment
+def render_reaction_game():
+    st.subheader("⚡ Đo Tốc Độ Phản Xạ Thần Kinh (Độ chính xác 1ms)")
+    st.caption("Liên hệ thực tế: Thời gian phản ứng của người lái xe khi gặp vật cản!")
+    
+    react_html = '<div id="box" onclick="handleClick()" style="width:100%; height:260px; background:#3b82f6; color:white; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; user-select:none; font-family:sans-serif; text-align:center; padding:20px; box-sizing:border-box; box-shadow: 0 8px 20px rgba(0,0,0,0.12);"><h2 id="title" style="margin:0 0 10px 0; font-size:28px;">🚦 Bấm vào khung này để bắt đầu</h2><p id="sub" style="margin:0; font-size:16px; opacity:0.95;">Khi khung chuyển sang màu XANH LÁ, hãy bấm thật nhanh!</p></div><script>let state="idle", startTime=0, timer=null, best=null; const box=document.getElementById("box"), title=document.getElementById("title"), sub=document.getElementById("sub"); function handleClick(){ if(state==="idle" || state==="result"){ state="waiting"; box.style.background="#ef4444"; title.innerText="🛑 ĐÈN ĐỎ! Đợi màu xanh..."; sub.innerText="Đừng bấm vội kẻo phạm quy!"; let delay=Math.floor(Math.random()*2500)+1500; timer=setTimeout(()=>{ state="ready"; box.style.background="#22c55e"; title.innerText="🟢 BẤM NGAY!!!"; sub.innerText=""; startTime=performance.now(); }, delay); } else if(state==="waiting"){ clearTimeout(timer); state="result"; box.style.background="#f59e0b"; title.innerText="⚠️ BẤM SỚM RỒI!"; sub.innerText="Đèn chưa xanh mà! Bấm vào đây để thử lại."; } else if(state==="ready"){ let ms=Math.round(performance.now()-startTime); if(best===null || ms<best) best=ms; let dist=((60/3.6)*(ms/1000)).toFixed(2); let rank=ms<200?"🚀 Siêu nhân (Tay đua F1)":(ms<280?"⚡ Rất nhanh":(ms<380?"👍 Bình thường":"🐢 Hơi chậm")); state="result"; box.style.background="#3b82f6"; title.innerText=ms+" ms — "+rank; sub.innerText="Kỷ lục: "+best+" ms | Ở vận tốc 60 km/h, xe đã lao đi "+dist+" mét! (Bấm để chơi lại)"; } }</script>'
+    components.html(react_html, height=280)
+# --- 4. GAME LÒ PHẢN ỨNG HẠT NHÂN (VẬT LÍ 12) ---
+@st.fragment
+def render_nuclear_game():
+    st.subheader("☢️ Lò Phản Ứng Hạt Nhân (Cân bằng phương trình phóng xạ)")
+    st.caption("Áp dụng định luật bảo toàn số khối A và điện tích Z để tìm hạt nhân con X!")
+
+    reactions = [
+        {"eq": "U(238, 92)  ->  He(4, 2) [tia alpha]  +  X(A, Z)", "ans": "A = 234, Z = 90", "opts": ["A = 234, Z = 90", "A = 236, Z = 90", "A = 234, Z = 94"], "exp": "Bảo toàn số khối: 238 - 4 = 234. Bảo toàn điện tích: 92 - 2 = 90 (Thori)."},
+        {"eq": "C(14, 6)  ->  e(0, -1) [tia beta-]  +  X(A, Z)", "ans": "A = 14, Z = 7", "opts": ["A = 14, Z = 5", "A = 14, Z = 7", "A = 13, Z = 7"], "exp": "Phóng xạ beta- giữ nguyên số khối A = 14 và tăng Z lên 1 đơn vị: 6 - (-1) = 7 (Nitơ)."},
+        {"eq": "Ra(226, 88)  ->  He(4, 2) [tia alpha]  +  X(A, Z)", "ans": "A = 222, Z = 86", "opts": ["A = 222, Z = 86", "A = 222, Z = 90", "A = 224, Z = 86"], "exp": "A = 226 - 4 = 222; Z = 88 - 2 = 86 (Radon)."},
+        {"eq": "Na(24, 11)  ->  e(0, -1) [tia beta-]  +  X(A, Z)", "ans": "A = 24, Z = 12", "opts": ["A = 24, Z = 10", "A = 24, Z = 12", "A = 23, Z = 12"], "exp": "A = 24 - 0 = 24; Z = 11 - (-1) = 12 (Magie)."},
+        {"eq": "C(11, 6)  ->  e(0, +1) [tia beta+]  +  X(A, Z)", "ans": "A = 11, Z = 5", "opts": ["A = 11, Z = 7", "A = 11, Z = 5", "A = 10, Z = 5"], "exp": "Phóng xạ beta+ giữ nguyên A = 11 và giảm Z đi 1 đơn vị: 6 - 1 = 5 (Bo)."}
+    ]
+
+    if "nuc_idx" not in st.session_state:
+        st.session_state.nuc_idx = 0
+        st.session_state.nuc_power = 50
+        st.session_state.nuc_msg = None
+
+    st.progress(st.session_state.nuc_power / 100, text=f"⚡ Mức năng lượng lò phản ứng: {st.session_state.nuc_power}%")
+    item = reactions[st.session_state.nuc_idx]
+
+    with st.container(border=True):
+        st.markdown(f"### ⚛️ Phương trình: `{item['eq']}`")
+
+    cols = st.columns(3)
+    for idx, opt in enumerate(item["opts"]):
+        if cols[idx].button(opt, key=f"nuc_opt_{idx}", use_container_width=True):
+            if opt == item["ans"]:
+                st.session_state.nuc_power = min(100, st.session_state.nuc_power + 20)
+                st.session_state.nuc_msg = ("success", f"Chính xác! +20% năng lượng. {item['exp']}")
+            else:
+                st.session_state.nuc_power = max(10, st.session_state.nuc_power - 15)
+                st.session_state.nuc_msg = ("error", f"Sai mất rồi! -15% năng lượng. {item['exp']}")
+            st.session_state.nuc_idx = (st.session_state.nuc_idx + 1) % len(reactions)
+            st.rerun(scope="fragment")
+
+    if st.session_state.nuc_msg:
+        mtype, mtext = st.session_state.nuc_msg
+        if mtype == "success":
+            st.success(mtext)
+            if st.session_state.nuc_power == 100:
+                st.balloons()
+                st.info("🎉 **CHÚC MỪNG!** Bạn đã nạp đầy 100% năng lượng cho Lò Phản Ứng Hạt Nhân!")
+        else:
+            st.error(mtext)
+
+# --- GIAO DIỆN CHỌN CHẾ ĐỘ TRONG TAB 6 ---
 with tab6:
-    st.header("🎮 Khu Vui Chơi & Thử Thách Vật Lí")
+    st.header("🎮 Phòng Thí Nghiệm Ảo & Mini Game Vật Lí 12")
     game_choice = st.radio(
-        "Chọn trò chơi bạn muốn thử sức:",
+        "Chọn mô phỏng hoặc trò chơi bạn muốn trải nghiệm:",
         [
-            "🎯 Pháo Thủ Vật Lí (Ném xiên)", 
-            "⚡ Đo Tốc Độ Phản Xạ", 
-            "🧠 Thử Thách Đúng / Sai"
+            "🧲 Thí nghiệm Cảm ứng điện từ",
+            "🎯 Pháo Thủ Ném Xiên",
+            "⚡ Đo Phản Xạ (1ms)",
+            "☢️ Lò Phản Ứng Hạt Nhân"
         ],
         horizontal=True
     )
     st.divider()
     
-    if "Pháo Thủ" in game_choice:
+    if "Cảm ứng" in game_choice:
+        render_faraday_lab()
+    elif "Pháo Thủ" in game_choice:
         render_physics_game()
     elif "Phản Xạ" in game_choice:
         render_reaction_game()
     else:
-        render_quiz_game()
-
+        render_nuclear_game()
