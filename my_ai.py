@@ -368,12 +368,11 @@ def render_video_card(vid, is_teacher):
     avg_star = round(total_stars / rating_count, 1) if rating_count > 0 else 0.0
 
     with st.container(border=True):
-        st.subheader(vid["title"])
+        st.subheader(vid["title"].strip().capitalize())
         st.caption(f"Nhóm: **{vid['group_name']}** • Đăng lúc: {vid['created_at'][:10]}")
         if vid.get("description"):
             st.write(vid["description"])
 
-        # Chặn tải trước video để tiết kiệm băng thông
         video_html = f'<video width="100%" controls preload="metadata" style="border-radius: 8px; background-color: #000;"><source src="{vid["video_url"]}" type="video/mp4">Trình duyệt không hỗ trợ phát video.</video>'
         st.markdown(video_html, unsafe_allow_html=True)
 
@@ -422,7 +421,6 @@ def render_video_card(vid, is_teacher):
             st.divider()
             if st.button("🗑️ Xóa video vi phạm", key=f"del_vid_{vid_id}", type="primary", use_container_width=True):
                 try:
-                    # Nếu video cũ nằm trên Supabase thì xóa khỏi Supabase Storage
                     if "supabase.co" in vid["video_url"]:
                         file_path = vid["video_url"].split(f"/{BUCKET_NAME}/")[-1]
                         supabase.storage.from_(BUCKET_NAME).remove([file_path])
@@ -439,7 +437,7 @@ with tab3:
             group_name = st.text_input("Tên nhóm / Thành viên thực hiện")
             vid_title = st.text_input("Tên thí nghiệm / Chủ đề video")
             vid_desc = st.text_area("Mô tả ngắn gọn nội dung / kết quả thí nghiệm")
-            uploaded_file = st.file_uploader("Chọn file video (MP4, MOV, AVI - Tối đa 35MB)", type=["mp4", "mov", "avi"])
+            uploaded_file = st.file_uploader("Chọn file video (MP4, MOV, AVI - Tối đa 90MB)", type=["mp4", "mov", "avi"])
             sub_vid = st.form_submit_button("Tải video lên")
             
             if sub_vid:
@@ -477,6 +475,38 @@ with tab3:
     st.divider()
     videos = supabase.table("physics_videos").select("*").order("id", desc=True).execute().data
     if videos:
+        # --- BỤC VINH DANH TOP 3 VIDEO ---
+        def calc_rank_score(v):
+            r_cnt = v.get("rating_count") or 0
+            avg = (v.get("total_stars") or 0) / r_cnt if r_cnt > 0 else 0
+            likes = v.get("likes") or 0
+            return (avg * 10) + likes
+
+        top_vids = sorted(videos, key=calc_rank_score, reverse=True)[:3]
+        if len(top_vids) >= 1:
+            st.subheader("🏆 Bảng Vàng Vinh Danh Top Nhóm Nổi Bật")
+            medals = [
+                ("🥇 HẠNG 1", "linear-gradient(135deg, #fef08a 0%, #fde047 100%)", "#ca8a04"),
+                ("🥈 HẠNG 2", "linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%)", "#475569"),
+                ("🥉 HẠNG 3", "linear-gradient(135deg, #fed7aa 0%, #fdba74 100%)", "#c2410c")
+            ]
+            t_cols = st.columns(len(top_vids))
+            for i, tv in enumerate(top_vids):
+                m_title, bg_grad, border_col = medals[i]
+                r_cnt = tv.get("rating_count") or 0
+                avg_s = round((tv.get("total_stars") or 0) / r_cnt, 1) if r_cnt > 0 else 0.0
+                lk = tv.get("likes") or 0
+                with t_cols[i]:
+                    st.markdown(f"""
+                    <div style="background:{bg_grad}; border-left:6px solid {border_col}; border-radius:16px; padding:14px 16px; box-shadow:0 4px 12px rgba(0,0,0,0.06); margin-bottom:12px;">
+                        <div style="font-weight:800; font-size:14px; color:{border_col};">{m_title}</div>
+                        <div style="font-weight:700; font-size:16px; color:#1e293b; margin:4px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{tv['title'].strip().capitalize()}</div>
+                        <div style="font-size:13px; color:#334155;">Nhóm: <b>{tv['group_name']}</b></div>
+                        <div style="font-size:13px; font-weight:600; color:#0f172a; margin-top:6px;">⭐ {avg_s}/5.0 &nbsp;•&nbsp; ❤️ {lk} tim</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+            st.divider()
+
         cols = st.columns(2)
         for idx, vid in enumerate(videos):
             with cols[idx % 2]:
@@ -484,7 +514,6 @@ with tab3:
     else:
         st.info("Chưa có nhóm nào nộp video.")
 
-# ==========================================
 # TAB 4: VẼ ĐỒ THỊ VẬT LÍ (ĐA CHUYÊN ĐỀ + THẺ CARD NỔI)
 # ==========================================
 import io
@@ -973,3 +1002,13 @@ with tab6:
         render_reaction_game()
     else:
         render_nuclear_game()
+# ==========================================
+# CHÂN TRANG (FOOTER)
+# ==========================================
+st.markdown("""
+<div style="margin-top: 40px; padding: 20px; background: rgba(255, 255, 255, 0.75); border-radius: 18px; border: 1px solid #e2e8f0; text-align: center; color: #475569; font-size: 14px;">
+    <div style="font-weight: 700; color: #1e293b; font-size: 15px; margin-bottom: 4px;">⚛️ KHÔNG GIAN HỌC TẬP & NGHIÊN CỨU VẬT LÍ 12</div>
+    <div>Phát triển bởi <b>Minh Quân</b> &nbsp;•&nbsp; Đội ngũ Kiểm thử: <b>Thu Diên, Thiện Hạo & Hoàng Anh</b></div>
+    <div style="font-size: 12px; color: #64748b; margin-top: 6px;">Vận hành trên nền tảng Streamlit • Cloudinary Media CDN • Supabase Database</div>
+</div>
+""", unsafe_allow_html=True)
