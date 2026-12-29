@@ -1109,6 +1109,13 @@ def render_gas_game():
             st.session_state.gas_limit = round(random.uniform(2.2, 3.2), 2)
             st.session_state.gas_status = "playing"
             st.rerun(scope="fragment")
+@st.fragment
+def render_gas_canvas():
+    st.subheader("🧪 Phòng Thí Nghiệm Ảo: Chuyển Động Nhiệt & Áp Suất Khí (Vật lí 12)")
+    st.caption("Kéo thanh pít-tông lên/xuống để thay đổi thể tích V, hoặc bấm nút đun nóng/làm lạnh để quan sát tốc độ phân tử khí!")
+
+    gas_html = '<div style="background:#0f172a; border-radius:16px; padding:16px; color:white; font-family:sans-serif; text-align:center; box-shadow: 0 8px 20px rgba(0,0,0,0.15);"><canvas id="gcanvas" width="760" height="310" style="width:100%; max-width:760px; height:auto; background:#1e293b; border-radius:12px; cursor:ns-resize; touch-action:none;"></canvas><div style="margin-top:12px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;"><button onclick="heat(1.25)" style="background:#ef4444; color:white; border:none; padding:10px 18px; border-radius:10px; font-weight:bold; cursor:pointer;">🔥 Đun nóng (+Nhiệt)</button><button onclick="heat(0.8)" style="background:#3b82f6; color:white; border:none; padding:10px 18px; border-radius:10px; font-weight:bold; cursor:pointer;">❄️ Làm lạnh (-Nhiệt)</button><button onclick="resetGas()" style="background:#475569; color:white; border:none; padding:10px 18px; border-radius:10px; font-weight:bold; cursor:pointer;">🔄 Đặt lại</button></div></div><script>const gc=document.getElementById("gcanvas"), gctx=gc.getContext("2d"); let pistonY=110, draggingP=false, speedMult=1.0, exploded=false; const leftX=240, rightX=520, botY=275; let parts=[]; function initParts(){ parts=[]; for(let i=0;i<45;i++){ let a=Math.random()*Math.PI*2; parts.push({x:leftX+15+Math.random()*(rightX-leftX-30), y:pistonY+25+Math.random()*(botY-pistonY-35), vx:Math.cos(a)*2.5, vy:Math.sin(a)*2.5}); } } initParts(); function getY(e){ const r=gc.getBoundingClientRect(); const cy=e.touches?e.touches[0].clientY:e.clientY; return (cy-r.top)*(gc.height/r.height); } gc.addEventListener("mousedown", e=>{ if(!exploded){ draggingP=true; } }); gc.addEventListener("touchstart", e=>{ if(!exploded){ draggingP=true; } }, {passive:true}); window.addEventListener("mouseup", ()=>{ draggingP=false; }); window.addEventListener("touchend", ()=>{ draggingP=false; }); gc.addEventListener("mousemove", e=>{ if(!draggingP || exploded) return; pistonY=Math.max(55, Math.min(215, getY(e))); }); gc.addEventListener("touchmove", e=>{ if(!draggingP || exploded) return; pistonY=Math.max(55, Math.min(215, getY(e))); }, {passive:true}); function heat(f){ if(exploded) return; speedMult=Math.max(0.4, Math.min(3.2, speedMult*f)); } function resetGas(){ pistonY=110; speedMult=1.0; exploded=false; initParts(); } function loop(){ gctx.clearRect(0,0,gc.width,gc.height); let vol=Math.round((botY-pistonY)*0.5); let temp=Math.round(300*speedMult*speedMult); let press=+( (temp/300)*(82/vol) ).toFixed(2); if(press>4.5 && !exploded){ exploded=true; draggingP=false; } if(exploded){ pistonY=Math.max(-60, pistonY-8); } gctx.strokeStyle="#94a3b8"; gctx.lineWidth=5; gctx.beginPath(); gctx.moveTo(leftX,45); gctx.lineTo(leftX,botY); gctx.lineTo(rightX,botY); gctx.lineTo(rightX,45); gctx.stroke(); gctx.fillStyle=exploded?"#ef4444":"#64748b"; gctx.fillRect(leftX+3, pistonY-14, rightX-leftX-6, 14); gctx.fillRect((leftX+rightX)/2-6, pistonY-55, 12, 41); gctx.fillStyle="#cbd5e1"; gctx.font="bold 12px sans-serif"; gctx.fillText(exploded?"💥 NỔ NẮP!":"↕ Kéo pít-tông", rightX+15, pistonY); let col=speedMult>1.6?"#f87171":(speedMult>1.15?"#fbbf24":"#38bdf8"); gctx.fillStyle=col; for(let p of parts){ p.x+=p.vx*speedMult; p.y+=p.vy*speedMult; if(p.x<leftX+8){ p.x=leftX+8; p.vx*=-1; } if(p.x>rightX-8){ p.x=rightX-8; p.vx*=-1; } if(p.y>botY-8){ p.y=botY-8; p.vy*=-1; } if(!exploded && p.y<pistonY+6){ p.y=pistonY+6; p.vy=Math.abs(p.vy); } if(exploded && p.y<-20){ p.y=botY-10; } gctx.beginPath(); gctx.arc(p.x, p.y, 5, 0, Math.PI*2); gctx.fill(); } gctx.fillStyle="#1e293b"; gctx.fillRect(15, 50, 195, 150); gctx.strokeStyle="#334155"; gctx.lineWidth=2; gctx.strokeRect(15, 50, 195, 150); gctx.fillStyle="#e2e8f0"; gctx.font="bold 14px sans-serif"; gctx.fillText("📊 THÔNG SỐ KHÍ", 30, 78); gctx.fillStyle="#38bdf8"; gctx.fillText("Thể tích V: "+vol+" Lít", 30, 108); gctx.fillStyle="#fbbf24"; gctx.fillText("Nhiệt độ T: "+temp+" K", 30, 138); gctx.fillStyle=press>3.5?"#ef4444":"#4ade80"; gctx.fillText("Áp suất p: "+press+" atm", 30, 168); gctx.fillStyle="#94a3b8"; gctx.font="11px sans-serif"; gctx.fillText("(Giới hạn nổ: 4.50 atm)", 30, 188); requestAnimationFrame(loop); } loop();</script>'
+    components.html(gas_html, height=380)
 
 # --- GIAO DIỆN CHỌN CHẾ ĐỘ TRONG TAB 6 ---
 with tab6:
@@ -1117,6 +1124,7 @@ with tab6:
         "Chọn mô phỏng hoặc trò chơi bạn muốn trải nghiệm:",
         [
             "🧲 Thí nghiệm Cảm ứng điện từ",
+            "🧪 Xi-lanh Khí Lí Tưởng (Tương tác)",
             "🔥 Thử Thách Bình Khí Lí Tưởng",
             "🎯 Pháo Thủ Ném Xiên",
             "⚡ Đo Phản Xạ (1ms)",
@@ -1128,6 +1136,8 @@ with tab6:
     
     if "Cảm ứng" in game_choice:
         render_faraday_lab()
+    elif "Xi-lanh" in game_choice:
+        render_gas_canvas()
     elif "Bình Khí" in game_choice:
         render_gas_game()
     elif "Pháo Thủ" in game_choice:
@@ -1136,6 +1146,7 @@ with tab6:
         render_reaction_game()
     else:
         render_nuclear_game()
+
 # ==========================================
 # CHÂN TRANG (FOOTER)
 # ==========================================
