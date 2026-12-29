@@ -1094,6 +1094,64 @@ with tab6:
     else:
         render_nuclear_game()
 
+import streamlit.components.v1 as components
+
+# --- LINH VẬT TRỢ LÝ ẢO GÓC MÀN HÌNH (GIỐNG BONG BÓNG MESSENGER) ---
+mascot_html = """
+<script>
+const parentDoc = window.parent.document;
+if (!parentDoc.getElementById("phys-mascot-wrap")) {
+    const wrap = parentDoc.createElement("div");
+    wrap.id = "phys-mascot-wrap";
+    wrap.innerHTML = `
+        <style>
+            @keyframes floatMascot { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+            #mascot-btn { position: fixed; bottom: 22px; right: 22px; width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: white; font-size: 28px; border: 3px solid white; box-shadow: 0 6px 18px rgba(59,130,246,0.45); cursor: pointer; z-index: 99999; display: flex; align-items: center; justify-content: center; animation: floatMascot 2.8s ease-in-out infinite; transition: transform 0.2s; }
+            #mascot-btn:hover { transform: scale(1.1); }
+            #mascot-box { position: fixed; bottom: 92px; right: 22px; width: 290px; background: white; border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.18); border: 1px solid #e2e8f0; z-index: 99999; font-family: sans-serif; display: none; overflow: hidden; }
+            #mascot-head { background: linear-gradient(135deg, #3b82f6, #6366f1); color: white; padding: 12px 16px; font-weight: bold; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+            #mascot-body { padding: 14px; font-size: 13px; color: #334155; line-height: 1.5; }
+            .m-chip { display: inline-block; background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 5px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; margin: 4px 4px 0 0; cursor: pointer; }
+            .m-chip:hover { background: #dbeafe; }
+        </style>
+        <div id="mascot-box">
+            <div id="mascot-head">
+                <span>⚛️ Bé Nguyên Tử • Trợ lí Vật lí</span>
+                <span id="mascot-close" style="cursor:pointer; font-size:16px;">✕</span>
+            </div>
+            <div id="mascot-body">
+                <div id="mascot-msg">Chào bạn! Mình là linh vật của lớp. Bạn cần mình chỉ đường hay bật mí mẹo gì nào? 👇</div>
+                <div style="margin-top:10px; border-top:1px dashed #e2e8f0; padding-top:8px;">
+                    <span class="m-chip" onclick="askMascot(1)">🎬 Cách nộp video</span>
+                    <span class="m-chip" onclick="askMascot(2)">🎮 Chơi gì vui?</span>
+                    <span class="m-chip" onclick="askMascot(3)">🔐 Mật mã bí mật</span>
+                    <span class="m-chip" onclick="askMascot(4)">💡 Mẹo học Lí 12</span>
+                </div>
+            </div>
+        </div>
+        <button id="mascot-btn" title="Hỏi Bé Nguyên Tử">⚛️</button>
+    `;
+    parentDoc.body.appendChild(wrap);
+
+    const btn = parentDoc.getElementById("mascot-btn");
+    const box = parentDoc.getElementById("mascot-box");
+    const close = parentDoc.getElementById("mascot-close");
+    const msg = parentDoc.getElementById("mascot-msg");
+
+    btn.onclick = () => { box.style.display = (box.style.display === "block") ? "none" : "block"; };
+    close.onclick = () => { box.style.display = "none"; };
+
+    window.parent.askMascot = (id) => {
+        if (id === 1) msg.innerHTML = "🎬 Vào tab <b>Video nhóm</b> &rarr; mở mục <b>Tải video của nhóm lên web</b>. Nhớ video dưới <b>5 phút</b> và nhẹ hơn <b>90MB</b> nhé!";
+        if (id === 2) msg.innerHTML = "🎮 Sang tab <b>Vận dụng & Thử thách</b> ở cuối cùng! Có 3 phòng thí nghiệm kéo thả tương tác cực cuốn đang chờ bạn đó!";
+        if (id === 3) msg.innerHTML = "🔐 Mở thanh công cụ bên trái (Sidebar), kéo xuống ô <b>Khu vực Bí mật</b> và nhập thử chữ <b>newton</b> hoặc <b>e=mc2</b> xem điều kỳ diệu nhé!";
+        if (id === 4) msg.innerHTML = "💡 Nhớ đổi nhiệt độ sang <b>Kelvin (T = t°C + 273)</b> trước khi thay vào công thức Khí lí tưởng kẻo bị bẫy nha!";
+    };
+}
+</script>
+"""
+components.html(mascot_html, height=0, width=0)
+
 # ==========================================
 # CHÂN TRANG (FOOTER)
 # ==========================================
