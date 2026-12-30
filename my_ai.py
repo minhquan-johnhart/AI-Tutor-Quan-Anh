@@ -1163,138 +1163,196 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
+
 import streamlit.components.v1 as components
 
-bouquet_3d_html = """
-<div style="background:#080a0f; border-radius:16px; padding:16px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.45); font-family:monospace;">
-    <div style="display:flex; justify-content:space-between; max-width:560px; margin:0 auto 8px auto; color:#94a3b8; font-size:12px;">
-        <span>🌷 <b>tulips.py</b> • <span style="color:#f43f5e;">● running</span></span>
-        <span id="hud-stat">in bloom: 15/15 • 30 fps</span>
+tulip_hd_html = """
+<div style="background:#050608; border-radius:16px; padding:16px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.6); font-family:'Courier New', monospace;">
+    <pre id="hd-canvas" style="font-family:'Courier New', monospace; font-size:5.5px; line-height:5.5px; letter-spacing:0.5px; margin:0 auto; display:inline-block; user-select:none;"></pre>
+    <div style="max-width:520px; margin:10px auto 0 auto; text-align:left; color:#94a3b8; font-size:11px; border-top:1px solid #1e293b; padding-top:8px;">
+        <div>@ascthitics</div>
+        <div>in bloom &nbsp;&nbsp;<span style="color:#e2e8f0;">tulips 15/15 &nbsp; petals 90 &nbsp; falling 14</span></div>
+        <div>letters <span style="color:#e2e8f0;">14,188</span></div>
+        <div style="background:#0f172a; padding:4px 8px; border-radius:4px; margin-top:4px; display:flex; justify-content:space-between;">
+            <span style="color:#cbd5e1;">tulips.py</span>
+            <span style="color:#f43f5e;">● running &nbsp; 30 fps</span>
+        </div>
     </div>
-    <pre id="bouquet-canvas" style="font-family:'Courier New', monospace; font-size:8.5px; line-height:8.5px; letter-spacing:1px; margin:0 auto; display:inline-block; user-select:none;"></pre>
 </div>
 <script>
-const pre = document.getElementById("bouquet-canvas");
-const W = 74, H = 48;
-const chars = ".,-~:;=!*#$@";
+const pre = document.getElementById("hd-canvas");
+const W = 132, H = 86;
+const chars = " .,:;-~=+*#%$@";
 let t = 0;
 
-// Danh sách 15 bông hoa tulip trong bó với màu sắc giống video
-const palette = ["#eab308", "#a855f7", "#f8fafc", "#f97316", "#ec4899"];
-const flowers = [];
-for (let i = 0; i < 15; i++) {
-    let row = Math.floor(i / 4);
-    let col = (i % 4) - 1.5 + (row % 2) * 0.3;
-    flowers.push({
-        x: col * 0.95 + Math.sin(i * 2.1) * 0.25,
-        y: 1.45 - row * 0.62 + Math.cos(i * 1.7) * 0.15,
-        z: Math.cos(i * 1.3) * 0.55 + (row * 0.18),
-        tiltX: 0.25 + row * 0.14,
-        tiltZ: -col * 0.22,
-        color: palette[i % palette.length],
-        delay: i * 0.12
-    });
-}
+// 15 bông hoa tulip xếp tầng 3D chuẩn bố cục bó hoa
+const flowerSpecs = [
+    // Hàng đỉnh (3 bông)
+    {x: -0.55, y: 2.05, z: -0.25, rx: 0.25, rz: 0.22, col: [210, 110, 145]},
+    {x:  0.35, y: 2.15, z: -0.20, rx: 0.22, rz: -0.15, col: [235, 195, 65]},
+    {x:  1.15, y: 1.85, z: -0.10, rx: 0.30, rz: -0.35, col: [135, 105, 195]},
+    // Hàng 2 (4 bông)
+    {x: -1.25, y: 1.45, z:  0.05, rx: 0.35, rz: 0.42, col: [215, 215, 210]},
+    {x: -0.45, y: 1.40, z:  0.20, rx: 0.38, rz: 0.15, col: [235, 195, 65]},
+    {x:  0.45, y: 1.45, z:  0.25, rx: 0.36, rz: -0.15, col: [225, 225, 220]},
+    {x:  1.25, y: 1.30, z:  0.15, rx: 0.42, rz: -0.40, col: [215, 100, 75]},
+    // Hàng 3 (4 bông)
+    {x: -0.95, y: 0.70, z:  0.35, rx: 0.48, rz: 0.32, col: [225, 190, 60]},
+    {x: -0.15, y: 0.75, z:  0.48, rx: 0.45, rz: 0.05, col: [155, 125, 210]},
+    {x:  0.65, y: 0.72, z:  0.45, rx: 0.48, rz: -0.22, col: [225, 105, 80]},
+    {x:  1.45, y: 0.55, z:  0.25, rx: 0.52, rz: -0.48, col: [195, 95, 130]},
+    // Hàng dưới (4 bông)
+    {x: -0.55, y: -0.05, z: 0.55, rx: 0.58, rz: 0.20, col: [225, 105, 75]},
+    {x:  0.25, y: -0.02, z: 0.62, rx: 0.55, rz: -0.10, col: [225, 125, 165]},
+    {x:  1.05, y: -0.15, z: 0.48, rx: 0.60, rz: -0.35, col: [235, 195, 65]},
+    {x:  0.45, y: -0.75, z: 0.68, rx: 0.68, rz: -0.18, col:}
+];
 
-// 12 cánh hoa rơi tự do
-const petals = Array.from({length: 12}, (_, i) => ({
-    x: (Math.random() - 0.5) * 4.5,
-    y: Math.random() * 4.5 - 2,
-    z: (Math.random() - 0.5) * 2.5,
-    spd: 0.015 + Math.random() * 0.02,
-    phase: i * 0.8,
-    color: palette[i % palette.length]
+// Các chùm hoa baby trắng
+const babies = [
+    {x:-1.35, y:0.45, z:0.45}, {x:-0.95, y:-0.35, z:0.62}, {x:-0.15, y:-0.65, z:0.72},
+    {x:0.95, y:-0.75, z:0.60}, {x:1.35, y:0.15, z:0.45}, {x:0.15, y:0.25, z:0.65}
+];
+
+const falling = Array.from({length: 14}, (_, i) => ({
+    x: (Math.random() - 0.5) * 4.2,
+    y: Math.random() * 4.5 - 2.0,
+    z: (Math.random() - 0.5) * 2.0,
+    vy: 0.015 + Math.random() * 0.015,
+    ph: i * 0.7,
+    col: flowerSpecs[i % flowerSpecs.length].col
 }));
 
-function renderBouquet() {
+function renderHD() {
     let b = new Array(W * H).fill(" ");
     let zbuf = new Array(W * H).fill(-999);
-    let col = new Array(W * H).fill("#ffffff");
+    let col = new Array(W * H).fill("#fff");
 
-    let sway = Math.sin(t * 0.8) * 0.16; // Lắc lư nhẹ tự nhiên
+    let sway = Math.sin(t * 0.9) * 0.12;
     const cosS = Math.cos(sway), sinS = Math.sin(sway);
+    // Nghiêng cả bó hoa sang trái giống góc quay trong video
+    const tiltB = -0.22;
+    const cosB = Math.cos(tiltB), sinB = Math.sin(tiltB);
 
-    function plot(x3, y3, z3, color, shade) {
-        let rx = x3 * cosS - z3 * sinS;
-        let rz = x3 * sinS + z3 * cosS;
-        let D = 1 / (rz + 6.2);
-        let sx = Math.floor(W / 2 + 34 * D * rx);
-        let sy = Math.floor(H / 2 - 17 * D * y3 + 3);
+    function plot(x3, y3, z3, rgb, light) {
+        // Nghiêng bó hoa
+        let tx = x3 * cosB - y3 * sinB;
+        let ty = x3 * sinB + y3 * cosB;
+        // Lắc nhẹ theo gió
+        let rx = tx * cosS - z3 * sinS;
+        let rz = tx * sinS + z3 * cosS;
+
+        let D = 1 / (rz + 5.8);
+        let sx = Math.floor(W / 2 + 78 * D * rx);
+        let sy = Math.floor(H / 2 - 42 * D * ty + 6);
         let idx = sx + W * sy;
 
         if (sx >= 0 && sx < W && sy >= 0 && sy < H && D > zbuf[idx]) {
             zbuf[idx] = D;
-            let cIdx = Math.max(0, Math.min(chars.length - 1, Math.floor(shade * (chars.length - 1))));
+            let l = Math.max(0.15, Math.min(1.0, light));
+            let cIdx = Math.floor(l * (chars.length - 1));
             b[idx] = chars[cIdx];
-            col[idx] = color;
+            let r = Math.floor(rgb[0] * l);
+            let g = Math.floor(rgb[1] * l);
+            let bl = Math.floor(rgb[2] * l);
+            col[idx] = `rgb(${r},${g},${bl})`;
         }
     }
 
-    // 1. Vẽ giấy gói hình phễu màu xanh xám (Slate blue-grey)
-    for (let y = -2.3; y <= 1.2; y += 0.05) {
-        let norm = (y + 2.3) / 3.5;
-        let radX = 0.28 + Math.pow(norm, 1.15) * 1.65;
-        let radZ = 0.25 + Math.pow(norm, 1.15) * 0.95;
-        for (let a = 0; a < Math.PI * 2; a += 0.14) {
-            // Giấy gói cao hơn ở phía sau, mở thấp ở mặt trước
-            if (Math.sin(a) < 0.25 && y > 0.35) continue;
-            let px = Math.cos(a) * radX;
-            let pz = Math.sin(a) * radZ - 0.15;
-            let shade = 0.35 + 0.45 * (0.5 - Math.sin(a) * 0.5);
-            plot(px, y, pz, "#64748b", shade);
+    // 1. Vẽ giấy gói xanh xám có nếp gấp & đổ bóng 3D
+    for (let y = -2.45; y <= 2.35; y += 0.032) {
+        let norm = (y + 2.45) / 4.8;
+        let rx = 0.22 + Math.pow(norm, 1.08) * 1.85;
+        let rz = 0.18 + Math.pow(norm, 1.08) * 0.95;
+        for (let a = 0; a < Math.PI * 2; a += 0.045) {
+            // Cắt vát mặt trước của giấy gói để lộ bó hoa bên trong
+            let frontCut = 0.45 - Math.sin(a) * 1.65;
+            if (y > frontCut && Math.sin(a) > -0.25) continue;
+            let fold = Math.sin(a * 7 + y * 2) * 0.04;
+            let px = Math.cos(a) * (rx + fold);
+            let pz = Math.sin(a) * (rz + fold) - 0.1;
+            // Ánh sáng chiếu từ trên bên trái xuống
+            let light = 0.45 + 0.45 * (-Math.cos(a) * 0.6 + Math.sin(a) * 0.4) + fold * 2;
+            plot(px, y, pz, [130, 155, 175], light);
         }
     }
 
-    // 2. Vẽ chiếc nơ hồng thắt ngang eo bó hoa
+    // 2. Vẽ chiếc nơ hồng to thắt ở eo bó hoa
     for (let side of [-1, 1]) {
-        for (let u = 0; u <= 1; u += 0.05) {
-            let loopX = side * (0.15 + Math.sin(u * Math.PI) * 0.72);
-            let loopY = -1.25 + Math.cos(u * Math.PI * 2) * 0.22 * u;
-            plot(loopX, loopY, 0.45, "#f472b6", 0.85);
-            // Dải ruy băng rủ xuống
-            let tailX = side * (0.12 + u * 0.42);
-            let tailY = -1.35 - u * 0.85;
-            plot(tailX, tailY, 0.48, "#ec4899", 0.75);
+        for (let u = 0; u <= 1; u += 0.02) {
+            for (let v = -1; v <= 1; v += 0.15) {
+                let lx = side * (0.12 + Math.sin(u * Math.PI) * 0.68);
+                let ly = -1.42 + v * 0.24 * Math.sin(u * Math.PI);
+                let lz = 0.42 + Math.sin(u * Math.PI) * 0.18;
+                let light = 0.55 + 0.45 * Math.sin(u * Math.PI) - Math.abs(v) * 0.2;
+                plot(lx, ly, lz, [235, 145, 180], light);
+
+                // Dải ruy băng rủ xuống
+                let tx = side * (0.12 + u * 0.35 + v * 0.08);
+                let ty = -1.52 - u * 0.95;
+                let tz = 0.45 + Math.sin(u * 4) * 0.05;
+                plot(tx, ty, tz, [215, 120, 160], 0.5 + 0.35 * (1 - u));
+            }
         }
     }
-    plot(0, -1.25, 0.52, "#fbcfe8", 1.0); // Nút thắt giữa nơ
+    // Nút thắt giữa nơ
+    for (let dx = -0.14; dx <= 0.14; dx += 0.03) {
+        for (let dy = -0.14; dy <= 0.14; dy += 0.03) {
+            plot(dx, -1.42 + dy, 0.58, [245, 170, 200], 0.9);
+        }
+    }
 
-    // 3. Vẽ 15 bông hoa Tulip nở bung
-    let bloomCycle = Math.min(1, (t % 12) / 2.5); // Nở bung trong 2.5s đầu
-    flowers.forEach((fl) => {
-        let open = Math.max(0.2, Math.min(1, bloomCycle * 1.2 - fl.delay * 0.25));
-        for (let p = 0; p < 5; p++) {
-            let pAng = (p * Math.PI * 2) / 5 + t * 0.15;
-            for (let v = 0; v <= 1; v += 0.09) {
-                let w = Math.sin(v * Math.PI) * 0.28 * open;
-                let cup = Math.sin(v * Math.PI * 0.8) * 0.26 * open;
-                let ly = v * 0.52;
-                for (let u = -1; u <= 1; u += 0.35) {
-                    let lx = u * w;
-                    let lz = cup - u * u * 0.08;
-                    let wx = lx * Math.cos(pAng) - lz * Math.sin(pAng);
-                    let wz = lx * Math.sin(pAng) + lz * Math.cos(pAng);
-                    plot(fl.x + wx, fl.y + ly, fl.z + wz, fl.color, 0.4 + 0.6 * v);
+    // 3. Vẽ 15 bông hoa Tulip 3D có lòng cốc tối & cánh ngoài sáng
+    let bloom = Math.min(1, (t % 14) / 2.2);
+    flowerSpecs.forEach((fl, idx) => {
+        let open = Math.max(0.25, Math.min(1, bloom * 1.3 - idx * 0.04));
+        const cx = Math.cos(fl.rx), sx = Math.sin(fl.rx);
+        const cz = Math.cos(fl.rz), sz = Math.sin(fl.rz);
+
+        for (let p = 0; p < 6; p++) {
+            let pAng = (p * Math.PI * 2) / 6 + (p % 2) * 0.22;
+            let rScale = (p % 2 === 0) ? 1.0 : 0.88;
+            for (let v = 0; v <= 1; v += 0.045) {
+                let rad = (0.14 + Math.sin(v * Math.PI * 0.85) * 0.26 * open) * rScale;
+                let ly = v * 0.62;
+                for (let u = -0.55; u <= 0.55; u += 0.09) {
+                    let a = pAng + u;
+                    let lx = Math.cos(a) * rad;
+                    let lz = Math.sin(a) * rad;
+                    // Xoay nghiêng bông hoa hướng ra phía người xem
+                    let y1 = ly * cx - lz * sx;
+                    let z1 = ly * sx + lz * cx;
+                    let x2 = lx * cz - y1 * sz;
+                    let y2 = lx * sz + y1 * cz;
+
+                    // Đổ bóng khối 3D: mặt hướng lên trên/trái sáng, lòng trong & đáy tối
+                    let normZ = Math.sin(a);
+                    let normX = Math.cos(a);
+                    let light = 0.42 + 0.35 * v + 0.28 * (-normX * 0.5 + normZ * 0.7);
+                    plot(fl.x + x2, fl.y + y2, fl.z + z1, fl.col, light);
                 }
             }
         }
     });
 
-    // 4. Vẽ các chùm hoa trắng nhỏ (Baby's breath) xen kẽ
-    for (let k = 0; k < 28; k++) {
-        let bx = Math.sin(k * 3.7) * 1.45;
-        let by = 0.25 + Math.cos(k * 2.3) * 0.95;
-        let bz = 0.45 + Math.sin(k * 1.9) * 0.35;
-        plot(bx, by, bz, "#f8fafc", 0.95);
-        plot(bx + 0.08, by + 0.05, bz, "#cbd5e1", 0.7);
-    }
+    // 4. Vẽ các chùm hoa trắng nhỏ (Baby's breath) & lá xanh
+    babies.forEach((bb) => {
+        for (let k = 0; k < 14; k++) {
+            let ox = Math.cos(k * 2.4) * 0.18;
+            let oy = Math.sin(k * 1.9) * 0.16;
+            let oz = Math.sin(k * 3.1) * 0.12;
+            plot(bb.x + ox, bb.y + oy, bb.z + oz, [245, 248, 250], 0.92);
+            plot(bb.x + ox + 0.04, bb.y + oy - 0.03, bb.z + oz - 0.02, [90, 145, 95], 0.65);
+        }
+    });
 
-    // 5. Hiệu ứng cánh hoa rơi lả tả
-    petals.forEach(pt => {
-        pt.y -= pt.spd;
-        if (pt.y < -2.4) pt.y = 2.2;
-        let px = pt.x + Math.sin(t * 2 + pt.phase) * 0.25;
-        plot(px, pt.y, pt.z, pt.color, 0.9);
+    // 5. Cánh hoa rơi nhẹ
+    falling.forEach(pt => {
+        pt.y -= pt.vy;
+        if (pt.y < -2.5) pt.y = 2.4;
+        let px = pt.x + Math.sin(t * 1.8 + pt.ph) * 0.25;
+        plot(px, pt.y, pt.z, pt.col, 0.85);
+        plot(px + 0.04, pt.y + 0.03, pt.z, pt.col, 0.7);
     });
 
     let out = "";
@@ -1305,9 +1363,9 @@ function renderBouquet() {
     }
     pre.innerHTML = out;
     t += 0.035;
-    requestAnimationFrame(renderBouquet);
+    requestAnimationFrame(renderHD);
 }
-renderBouquet();
+renderHD();
 </script>
 """
-components.html(bouquet_3d_html, height=460)
+components.html(tulip_hd_html, height=580)
