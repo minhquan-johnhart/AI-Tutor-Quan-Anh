@@ -1185,21 +1185,21 @@ const chars = " .,:;-~=+*#%$@";
 let t = 0;
 
 const flowerSpecs = [
-    {x: -0.55, y: 2.05, z: -0.25, rx: 0.25, rz: 0.22, col: [210, 110, 145]},
-    {x:  0.35, y: 2.15, z: -0.20, rx: 0.22, rz: -0.15, col: [235, 195, 65]},
-    {x:  1.15, y: 1.85, z: -0.10, rx: 0.30, rz: -0.35, col: [135, 105, 195]},
-    {x: -1.25, y: 1.45, z:  0.05, rx: 0.35, rz: 0.42, col: [215, 215, 210]},
-    {x: -0.45, y: 1.40, z:  0.20, rx: 0.38, rz: 0.15, col: [235, 195, 65]},
-    {x:  0.45, y: 1.45, z:  0.25, rx: 0.36, rz: -0.15, col: [225, 225, 220]},
-    {x:  1.25, y: 1.30, z:  0.15, rx: 0.42, rz: -0.40, col: [215, 100, 75]},
-    {x: -0.95, y: 0.70, z:  0.35, rx: 0.48, rz: 0.32, col: [225, 190, 60]},
-    {x: -0.15, y: 0.75, z:  0.48, rx: 0.45, rz: 0.05, col: [155, 125, 210]},
-    {x:  0.65, y: 0.72, z:  0.45, rx: 0.48, rz: -0.22, col: [225, 105, 80]},
-    {x:  1.45, y: 0.55, z:  0.25, rx: 0.52, rz: -0.48, col: [195, 95, 130]},
-    {x: -0.55, y: -0.05, z: 0.55, rx: 0.58, rz: 0.20, col: [225, 105, 75]},
-    {x:  0.25, y: -0.02, z: 0.62, rx: 0.55, rz: -0.10, col: [225, 125, 165]},
-    {x:  1.05, y: -0.15, z: 0.48, rx: 0.60, rz: -0.35, col: [235, 195, 65]},
-    {x:  0.45, y: -0.75, z: 0.68, rx: 0.68, rz: -0.18, col:}
+    {x: -0.55, y: 2.05, z: -0.25, rx: 0.25, rz: 0.22, col: "210,110,145"},
+    {x:  0.35, y: 2.15, z: -0.20, rx: 0.22, rz: -0.15, col: "235,195,65"},
+    {x:  1.15, y: 1.85, z: -0.10, rx: 0.30, rz: -0.35, col: "135,105,195"},
+    {x: -1.25, y: 1.45, z:  0.05, rx: 0.35, rz: 0.42, col: "215,215,210"},
+    {x: -0.45, y: 1.40, z:  0.20, rx: 0.38, rz: 0.15, col: "235,195,65"},
+    {x:  0.45, y: 1.45, z:  0.25, rx: 0.36, rz: -0.15, col: "225,225,220"},
+    {x:  1.25, y: 1.30, z:  0.15, rx: 0.42, rz: -0.40, col: "215,100,75"},
+    {x: -0.95, y: 0.70, z:  0.35, rx: 0.48, rz: 0.32, col: "225,190,60"},
+    {x: -0.15, y: 0.75, z:  0.48, rx: 0.45, rz: 0.05, col: "155,125,210"},
+    {x:  0.65, y: 0.72, z:  0.45, rx: 0.48, rz: -0.22, col: "225,105,80"},
+    {x:  1.45, y: 0.55, z:  0.25, rx: 0.52, rz: -0.48, col: "195,95,130"},
+    {x: -0.55, y: -0.05, z: 0.55, rx: 0.58, rz: 0.20, col: "225,105,75"},
+    {x:  0.25, y: -0.02, z: 0.62, rx: 0.55, rz: -0.10, col: "225,125,165"},
+    {x:  1.05, y: -0.15, z: 0.48, rx: 0.60, rz: -0.35, col: "235,195,65"},
+    {x:  0.45, y: -0.75, z: 0.68, rx: 0.68, rz: -0.18, col: "160,125,215"}
 ];
 
 const babies = [
@@ -1226,7 +1226,7 @@ function renderHD() {
     const tiltB = -0.22;
     const cosB = Math.cos(tiltB), sinB = Math.sin(tiltB);
 
-    function plot(x3, y3, z3, rgb, light) {
+    function plot(x3, y3, z3, rgbStr, light) {
         let tx = x3 * cosB - y3 * sinB;
         let ty = x3 * sinB + y3 * cosB;
         let rx = tx * cosS - z3 * sinS;
@@ -1242,9 +1242,10 @@ function renderHD() {
             let l = Math.max(0.15, Math.min(1.0, light));
             let cIdx = Math.floor(l * (chars.length - 1));
             b[idx] = chars[cIdx];
-            let r = Math.floor(rgb[0] * l);
-            let g = Math.floor(rgb[1] * l);
-            let bl = Math.floor(rgb[2] * l);
+            let parts = rgbStr.split(",");
+            let r = Math.floor(Number(parts[0]) * l);
+            let g = Math.floor(Number(parts[1]) * l);
+            let bl = Math.floor(Number(parts[2]) * l);
             col[idx] = `rgb(${r},${g},${bl})`;
         }
     }
@@ -1260,7 +1261,7 @@ function renderHD() {
             let px = Math.cos(a) * (rx + fold);
             let pz = Math.sin(a) * (rz + fold) - 0.1;
             let light = 0.45 + 0.45 * (-Math.cos(a) * 0.6 + Math.sin(a) * 0.4) + fold * 2;
-            plot(px, y, pz, [130, 155, 175], light);
+            plot(px, y, pz, "130,155,175", light);
         }
     }
 
@@ -1271,18 +1272,18 @@ function renderHD() {
                 let ly = -1.42 + v * 0.24 * Math.sin(u * Math.PI);
                 let lz = 0.42 + Math.sin(u * Math.PI) * 0.18;
                 let light = 0.55 + 0.45 * Math.sin(u * Math.PI) - Math.abs(v) * 0.2;
-                plot(lx, ly, lz, [235, 145, 180], light);
+                plot(lx, ly, lz, "235,145,180", light);
 
                 let tx = side * (0.12 + u * 0.35 + v * 0.08);
                 let ty = -1.52 - u * 0.95;
                 let tz = 0.45 + Math.sin(u * 4) * 0.05;
-                plot(tx, ty, tz, [215, 120, 160], 0.5 + 0.35 * (1 - u));
+                plot(tx, ty, tz, "215,120,160", 0.5 + 0.35 * (1 - u));
             }
         }
     }
     for (let dx = -0.14; dx <= 0.14; dx += 0.03) {
         for (let dy = -0.14; dy <= 0.14; dy += 0.03) {
-            plot(dx, -1.42 + dy, 0.58, [245, 170, 200], 0.9);
+            plot(dx, -1.42 + dy, 0.58, "245,170,200", 0.9);
         }
     }
 
@@ -1321,8 +1322,8 @@ function renderHD() {
             let ox = Math.cos(k * 2.4) * 0.18;
             let oy = Math.sin(k * 1.9) * 0.16;
             let oz = Math.sin(k * 3.1) * 0.12;
-            plot(bb.x + ox, bb.y + oy, bb.z + oz, [245, 248, 250], 0.92);
-            plot(bb.x + ox + 0.04, bb.y + oy - 0.03, bb.z + oz - 0.02, [90, 145, 95], 0.65);
+            plot(bb.x + ox, bb.y + oy, bb.z + oz, "245,248,250", 0.92);
+            plot(bb.x + ox + 0.04, bb.y + oy - 0.03, bb.z + oz - 0.02, "90,145,95", 0.65);
         }
     });
 
@@ -1348,4 +1349,3 @@ renderHD();
 </script>
 """
 components.html(tulip_hd_html, height=580)
-
