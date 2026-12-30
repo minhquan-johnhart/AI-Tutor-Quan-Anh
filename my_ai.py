@@ -1144,13 +1144,14 @@ if (!parentDoc.getElementById("phys-mascot-wrap")) {
     window.parent.askMascot = (id) => {
         if (id === 1) msg.innerHTML = "🎬 Vào tab <b>Video nhóm</b> &rarr; mở mục <b>Tải video của nhóm lên web</b>. Nhớ video dưới <b>5 phút</b> và nhẹ hơn <b>90MB</b> nhé!";
         if (id === 2) msg.innerHTML = "🎮 Sang tab <b>Vận dụng & Thử thách</b> ở cuối cùng! Có 3 phòng thí nghiệm kéo thả tương tác cực cuốn đang chờ bạn đó!";
-        if (id === 3) msg.innerHTML = "🔐 Mở thanh công cụ bên trái (Sidebar), kéo xuống ô <b>Khu vực Bí mật</b> và nhập thử chữ <b>newton</b> hoặc <b>e=mc2</b> xem điều kỳ diệu nhé!";
+        if (id === 3) msg.innerHTML = "🔐 Mở thanh công cụ bên trái (Sidebar), kéo xuống ô <b>Khu vực Bí mật</b> và nhập thử chữ <b>newton</b>, <b>e=mc2</b> hoặc <b>tulip</b> xem điều kỳ diệu nhé!";
         if (id === 4) msg.innerHTML = "💡 Nhớ đổi nhiệt độ sang <b>Kelvin (T = t°C + 273)</b> trước khi thay vào công thức Khí lí tưởng kẻo bị bẫy nha!";
     };
 }
 </script>
 """
 components.html(mascot_html, height=0, width=0)
+
 
 # ==========================================
 # CHÂN TRANG (FOOTER)
