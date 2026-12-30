@@ -1162,3 +1162,61 @@ st.markdown("""
     <div style="font-size: 12px; color: #64748b; margin-top: 6px;">Vận hành trên nền tảng Streamlit • Cloudinary Media CDN • Supabase Database</div>
 </div>
 """, unsafe_allow_html=True)
+
+import streamlit.components.v1 as components
+
+ascii_3d_html = """
+<div style="background:#090d16; border-radius:16px; padding:16px; text-align:center; box-shadow:0 8px 25px rgba(0,0,0,0.3);">
+    <div style="color:#94a3b8; font-family:monospace; font-size:13px; margin-bottom:8px;">
+        🌸 3D ASCII ART RENDERER • RUNNING AT 60 FPS
+    </div>
+    <pre id="ascii-canvas" style="font-family:'Courier New', monospace; font-size:9px; line-height:9px; letter-spacing:1px; margin:0 auto; display:inline-block; user-select:none;"></pre>
+</div>
+<script>
+const pre = document.getElementById("ascii-canvas");
+const W = 76, H = 34;
+const chars = ".,-~:;=!*#$@";
+let A = 0, B = 0;
+
+function renderAscii() {
+    let b = new Array(W * H).fill(" ");
+    let z = new Array(W * H).fill(0);
+    let col = new Array(W * H).fill("#38bdf8");
+
+    for (let j = 0; j < 6.28; j += 0.07) {
+        for (let i = 0; i < 6.28; i += 0.02) {
+            let c = Math.sin(i), d = Math.cos(j), e = Math.sin(A), f = Math.sin(j);
+            let g = Math.cos(A), h = d + 2, D = 1 / (c * h * e + f * g + 5);
+            let l = Math.cos(i), m = Math.cos(B), n = Math.sin(B);
+            let t = c * h * g - f * e;
+
+            let x = Math.floor(W / 2 + 30 * D * (l * h * m - t * n));
+            let y = Math.floor(H / 2 + 15 * D * (l * h * n + t * m));
+            let o = x + W * y;
+            let N = Math.floor(8 * ((f * e - c * d * g) * m - c * d * e - f * g - l * d * n));
+
+            if (H > y && y > 0 && x > 0 && W > x && D > z[o]) {
+                z[o] = D;
+                b[o] = chars[N > 0 ? N : 0];
+                // Phối màu chuyển sắc cầu vồng theo góc quay
+                let hue = Math.floor(((i + j) * 40 + A * 50) % 360);
+                col[o] = `hsl(${hue}, 85%, 65%)`;
+            }
+        }
+    }
+
+    let html = "";
+    for (let k = 0; k < W * H; k++) {
+        if (k % W === 0 && k !== 0) html += "<br>";
+        if (b[k] === " ") html += " ";
+        else html += `<span style="color:${col[k]}">${b[k]}</span>`;
+    }
+    pre.innerHTML = html;
+    A += 0.04;
+    B += 0.02;
+    requestAnimationFrame(renderAscii);
+}
+renderAscii();
+</script>
+"""
+components.html(ascii_3d_html, height=360)
