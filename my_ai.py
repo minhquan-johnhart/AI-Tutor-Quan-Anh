@@ -1165,58 +1165,102 @@ st.markdown("""
 
 import streamlit.components.v1 as components
 
-ascii_3d_html = """
-<div style="background:#090d16; border-radius:16px; padding:16px; text-align:center; box-shadow:0 8px 25px rgba(0,0,0,0.3);">
-    <div style="color:#94a3b8; font-family:monospace; font-size:13px; margin-bottom:8px;">
-        🌸 3D ASCII ART RENDERER • RUNNING AT 60 FPS
+tulip_3d_html = """
+<div style="background:#090d16; border-radius:16px; padding:16px; text-align:center; box-shadow:0 8px 25px rgba(0,0,0,0.35);">
+    <div style="color:#f472b6; font-family:monospace; font-size:13px; font-weight:bold; margin-bottom:8px;">
+        🌷 3D ASCII TULIP RENDERER • 60 FPS
     </div>
-    <pre id="ascii-canvas" style="font-family:'Courier New', monospace; font-size:9px; line-height:9px; letter-spacing:1px; margin:0 auto; display:inline-block; user-select:none;"></pre>
+    <pre id="tulip-canvas" style="font-family:'Courier New', monospace; font-size:9px; line-height:9px; letter-spacing:1px; margin:0 auto; display:inline-block; user-select:none;"></pre>
 </div>
 <script>
-const pre = document.getElementById("ascii-canvas");
-const W = 76, H = 34;
+const pre = document.getElementById("tulip-canvas");
+const W = 72, H = 38;
 const chars = ".,-~:;=!*#$@";
-let A = 0, B = 0;
+let angle = 0;
 
-function renderAscii() {
+function renderTulip() {
     let b = new Array(W * H).fill(" ");
-    let z = new Array(W * H).fill(0);
-    let col = new Array(W * H).fill("#38bdf8");
+    let zbuf = new Array(W * H).fill(-999);
+    let col = new Array(W * H).fill("#ffffff");
 
-    for (let j = 0; j < 6.28; j += 0.07) {
-        for (let i = 0; i < 6.28; i += 0.02) {
-            let c = Math.sin(i), d = Math.cos(j), e = Math.sin(A), f = Math.sin(j);
-            let g = Math.cos(A), h = d + 2, D = 1 / (c * h * e + f * g + 5);
-            let l = Math.cos(i), m = Math.cos(B), n = Math.sin(B);
-            let t = c * h * g - f * e;
+    const cosA = Math.cos(angle), sinA = Math.sin(angle);
+    const tilt = 0.35; // Góc nghiêng nhẹ cho thấy rõ lòng hoa
+    const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
 
-            let x = Math.floor(W / 2 + 30 * D * (l * h * m - t * n));
-            let y = Math.floor(H / 2 + 15 * D * (l * h * n + t * m));
-            let o = x + W * y;
-            let N = Math.floor(8 * ((f * e - c * d * g) * m - c * d * e - f * g - l * d * n));
+    function plot(x3, y3, z3, color, shade) {
+        // Xoay quanh trục Y
+        let rx = x3 * cosA - z3 * sinA;
+        let rz = x3 * sinA + z3 * cosA;
+        // Nghiêng nhẹ trục X
+        let ry = y3 * cosT - rz * sinT;
+        let fz = y3 * sinT + rz * cosT;
 
-            if (H > y && y > 0 && x > 0 && W > x && D > z[o]) {
-                z[o] = D;
-                b[o] = chars[N > 0 ? N : 0];
-                // Phối màu chuyển sắc cầu vồng theo góc quay
-                let hue = Math.floor(((i + j) * 40 + A * 50) % 360);
-                col[o] = `hsl(${hue}, 85%, 65%)`;
+        let D = 1 / (fz + 5.5);
+        let sx = Math.floor(W / 2 + 28 * D * rx);
+        let sy = Math.floor(H / 2 - 14 * D * ry + 2);
+        let idx = sx + W * sy;
+
+        if (sx >= 0 && sx < W && sy >= 0 && sy < H && D > zbuf[idx]) {
+            zbuf[idx] = D;
+            let cIdx = Math.max(0, Math.min(chars.length - 1, Math.floor(shade * (chars.length - 1))));
+            b[idx] = chars[cIdx];
+            col[idx] = color;
+        }
+    }
+
+    // 1. Vẽ 6 cánh hoa Tulip xếp thành 2 lớp (trong và ngoài)
+    for (let p = 0; p < 6; p++) {
+        let baseAng = (p * Math.PI * 2) / 6 + (p % 2) * 0.15;
+        let layerR = (p % 2 === 0) ? 1.0 : 0.85;
+        for (let v = 0; v <= 1; v += 0.03) { // Chiều cao cánh hoa
+            let width = Math.sin(v * Math.PI) * 0.72 * layerR;
+            let cup = Math.sin(v * Math.PI * 0.85) * 0.85 * layerR;
+            let y = v * 1.9 - 0.1;
+            for (let u = -1; u <= 1; u += 0.08) {
+                let lx = u * width;
+                let lz = cup - (u * u) * 0.25;
+                // Xoay cánh hoa về đúng vị trí quanh tâm
+                let wx = lx * Math.cos(baseAng) - lz * Math.sin(baseAng);
+                let wz = lx * Math.sin(baseAng) + lz * Math.cos(baseAng);
+                let shade = 0.35 + 0.65 * v;
+                let petalCol = (p % 2 === 0) ? "#f43f5e" : "#fb7185"; // Hồng đỏ & hồng phấn
+                plot(wx, y, wz, petalCol, shade);
             }
         }
     }
 
-    let html = "";
-    for (let k = 0; k < W * H; k++) {
-        if (k % W === 0 && k !== 0) html += "<br>";
-        if (b[k] === " ") html += " ";
-        else html += `<span style="color:${col[k]}">${b[k]}</span>`;
+    // 2. Vẽ cuống hoa màu xanh lá
+    for (let y = -2.3; y <= 0.1; y += 0.05) {
+        let curveX = Math.sin(y * 0.8) * 0.12;
+        for (let a = 0; a < Math.PI * 2; a += 0.5) {
+            plot(curveX + Math.cos(a) * 0.11, y, Math.sin(a) * 0.11, "#22c55e", 0.7);
+        }
     }
-    pre.innerHTML = html;
-    A += 0.04;
-    B += 0.02;
-    requestAnimationFrame(renderAscii);
+
+    // 3. Vẽ 2 chiếc lá dài uốn lượn hai bên cuống
+    for (let side of [-1, 1]) {
+        for (let t = 0; t <= 1; t += 0.025) {
+            let ly = -2.1 + t * 1.9;
+            let lx = side * (0.15 + Math.sin(t * Math.PI * 0.75) * 1.15);
+            let lz = Math.cos(t * 2) * 0.25 * side;
+            let leafW = Math.sin(t * Math.PI) * 0.28;
+            for (let w = -1; w <= 1; w += 0.25) {
+                plot(lx, ly, lz + w * leafW, "#16a34a", 0.5 + 0.5 * t);
+            }
+        }
+    }
+
+    let out = "";
+    for (let k = 0; k < W * H; k++) {
+        if (k % W === 0 && k !== 0) out += "<br>";
+        if (b[k] === " ") out += " ";
+        else out += `<span style="color:${col[k]}">${b[k]}</span>`;
+    }
+    pre.innerHTML = out;
+    angle += 0.035;
+    requestAnimationFrame(renderTulip);
 }
-renderAscii();
+renderTulip();
 </script>
 """
-components.html(ascii_3d_html, height=360)
+components.html(tulip_3d_html, height=400)
