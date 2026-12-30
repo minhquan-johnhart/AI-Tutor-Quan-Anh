@@ -1167,7 +1167,7 @@ import streamlit.components.v1 as components
 
 tulip_hd_html = """
 <div style="background:#050608; border-radius:16px; padding:16px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.6); font-family:'Courier New', monospace;">
-    <pre id="hd-canvas" style="font-family:'Courier New', monospace; font-size:5.5px; line-height:5.5px; letter-spacing:0.5px; margin:0 auto; display:inline-block; user-select:none;"></pre>
+    <canvas id="hd-canvas" width="528" height="516" style="max-width:100%; height:auto; display:block; margin:0 auto;"></canvas>
     <div style="max-width:520px; margin:10px auto 0 auto; text-align:left; color:#94a3b8; font-size:11px; border-top:1px solid #1e293b; padding-top:8px;">
         <div>@ascthitics</div>
         <div>in bloom &nbsp;&nbsp;<span style="color:#e2e8f0;">tulips 15/15 &nbsp; petals 90 &nbsp; falling 14</span></div>
@@ -1179,10 +1179,12 @@ tulip_hd_html = """
     </div>
 </div>
 <script>
-const pre = document.getElementById("hd-canvas");
+const canvas = document.getElementById("hd-canvas");
+const ctx = canvas.getContext("2d");
 const W = 132, H = 86;
+const cellW = 4, cellH = 6;
 const chars = " .,:;-~=+*#%$@";
-let t = 0;
+let t = 0, lastFrame = 0;
 
 const flowerSpecs = [
     {x: -0.55, y: 2.05, z:  0.25, rx: -0.25, rz: 0.22, col: "210,110,145"},
@@ -1211,15 +1213,22 @@ const falling = Array.from({length: 14}, (_, i) => ({
     x: (Math.random() - 0.5) * 4.2,
     y: Math.random() * 4.5 - 2.0,
     z: (Math.random() - 0.5) * 2.0,
-    vy: 0.015 + Math.random() * 0.015,
+    vy: 0.02 + Math.random() * 0.02,
     ph: i * 0.7,
     col: flowerSpecs[i % flowerSpecs.length].col
 }));
 
-function renderHD() {
-    let b = new Array(W * H).fill(" ");
-    let zbuf = new Array(W * H).fill(-999);
-    let col = new Array(W * H).fill("#fff");
+const b = new Array(W * H);
+const zbuf = new Float32Array(W * H);
+const col = new Array(W * H);
+
+function renderHD(now) {
+    requestAnimationFrame(renderHD);
+    if (now - lastFrame < 33) return; // Khóa chuẩn 30 FPS siêu mượt
+    lastFrame = now;
+
+    b.fill(" ");
+    zbuf.fill(-999);
 
     let sway = Math.sin(t * 0.9) * 0.12;
     const cosS = Math.cos(sway), sinS = Math.sin(sway);
@@ -1233,29 +1242,24 @@ function renderHD() {
         let rz = tx * sinS + z3 * cosS;
 
         let D = 1 / (rz + 5.8);
-        let sx = Math.floor(W / 2 + 78 * D * rx);
-        let sy = Math.floor(H / 2 - 42 * D * ty + 6);
+        let sx = (W / 2 + 78 * D * rx) | 0;
+        let sy = (H / 2 - 42 * D * ty + 6) | 0;
         let idx = sx + W * sy;
 
         if (sx >= 0 && sx < W && sy >= 0 && sy < H && D > zbuf[idx]) {
             zbuf[idx] = D;
-            let l = Math.max(0.2, Math.min(1.0, light));
-            let cIdx = Math.floor(l * (chars.length - 1));
-            b[idx] = chars[cIdx];
-            let parts = rgbStr.split(",");
-            let r = Math.floor(Number(parts[0]) * l);
-            let g = Math.floor(Number(parts[1]) * l);
-            let bl = Math.floor(Number(parts[2]) * l);
-            col[idx] = `rgb(${r},${g},${bl})`;
+            let l = light < 0.2 ? 0.2 : (light > 1.0 ? 1.0 : light);
+            b[idx] = chars[(l * (chars.length - 1)) | 0];
+            let p = rgbStr.split(",");
+            col[idx] = `rgb(${(p[0]*l)|0},${(p[1]*l)|0},${(p[2]*l)|0})`;
         }
     }
 
-    // 1. Giấy gói xanh xám mở mặt trước hướng về người xem
-    for (let y = -2.45; y <= 2.35; y += 0.032) {
+    for (let y = -2.45; y <= 2.35; y += 0.036) {
         let norm = (y + 2.45) / 4.8;
         let rx = 0.22 + Math.pow(norm, 1.08) * 1.85;
         let rz = 0.18 + Math.pow(norm, 1.08) * 0.95;
-        for (let a = 0; a < Math.PI * 2; a += 0.045) {
+        for (let a = 0; a < 6.283; a += 0.05) {
             let frontCut = 0.45 + Math.sin(a) * 1.65;
             if (y > frontCut && Math.sin(a) < 0.25) continue;
             let fold = Math.sin(a * 7 + y * 2) * 0.04;
@@ -1266,15 +1270,13 @@ function renderHD() {
         }
     }
 
-    // 2. Chiếc nơ hồng thắt nổi bật ở mặt trước
     for (let side of [-1, 1]) {
-        for (let u = 0; u <= 1; u += 0.02) {
-            for (let v = -1; v <= 1; v += 0.15) {
+        for (let u = 0; u <= 1; u += 0.025) {
+            for (let v = -1; v <= 1; v += 0.18) {
                 let lx = side * (0.12 + Math.sin(u * Math.PI) * 0.68);
                 let ly = -1.42 + v * 0.24 * Math.sin(u * Math.PI);
                 let lz = -0.45 - Math.sin(u * Math.PI) * 0.18;
-                let light = 0.6 + 0.4 * Math.sin(u * Math.PI) - Math.abs(v) * 0.2;
-                plot(lx, ly, lz, "240,150,185", light);
+                plot(lx, ly, lz, "240,150,185", 0.6 + 0.4 * Math.sin(u * Math.PI) - Math.abs(v) * 0.2);
 
                 let tx = side * (0.12 + u * 0.35 + v * 0.08);
                 let ty = -1.52 - u * 0.95;
@@ -1283,26 +1285,26 @@ function renderHD() {
             }
         }
     }
-    for (let dx = -0.14; dx <= 0.14; dx += 0.03) {
-        for (let dy = -0.14; dy <= 0.14; dy += 0.03) {
+    for (let dx = -0.14; dx <= 0.14; dx += 0.035) {
+        for (let dy = -0.14; dy <= 0.14; dy += 0.035) {
             plot(dx, -1.42 + dy, -0.62, "250,180,210", 0.95);
         }
     }
 
-    // 3. 15 bông hoa Tulip 3D hướng thẳng ra trước
     let bloom = Math.min(1, (t % 14) / 2.2);
-    flowerSpecs.forEach((fl, idx) => {
+    for (let idx = 0; idx < flowerSpecs.length; idx++) {
+        let fl = flowerSpecs[idx];
         let open = Math.max(0.25, Math.min(1, bloom * 1.3 - idx * 0.04));
         const cx = Math.cos(fl.rx), sx = Math.sin(fl.rx);
         const cz = Math.cos(fl.rz), sz = Math.sin(fl.rz);
 
         for (let p = 0; p < 6; p++) {
-            let pAng = (p * Math.PI * 2) / 6 + (p % 2) * 0.22;
+            let pAng = (p * 6.283) / 6 + (p % 2) * 0.22;
             let rScale = (p % 2 === 0) ? 1.0 : 0.88;
-            for (let v = 0; v <= 1; v += 0.045) {
+            for (let v = 0; v <= 1; v += 0.05) {
                 let rad = (0.14 + Math.sin(v * Math.PI * 0.85) * 0.26 * open) * rScale;
                 let ly = v * 0.62;
-                for (let u = -0.55; u <= 0.55; u += 0.09) {
+                for (let u = -0.55; u <= 0.55; u += 0.1) {
                     let a = pAng + u;
                     let lx = Math.cos(a) * rad;
                     let lz = Math.sin(a) * rad;
@@ -1310,18 +1312,14 @@ function renderHD() {
                     let z1 = ly * sx + lz * cx;
                     let x2 = lx * cz - y1 * sz;
                     let y2 = lx * sz + y1 * cz;
-
-                    let normZ = -Math.sin(a);
-                    let normX = Math.cos(a);
-                    let light = 0.48 + 0.35 * v + 0.25 * (-normX * 0.5 + normZ * 0.7);
+                    let light = 0.48 + 0.35 * v + 0.25 * (-Math.cos(a) * 0.5 - Math.sin(a) * 0.7);
                     plot(fl.x + x2, fl.y + y2, fl.z + z1, fl.col, light);
                 }
             }
         }
-    });
+    }
 
-    // 4. Các chùm hoa trắng nhỏ & lá xanh
-    babies.forEach((bb) => {
+    for (let bb of babies) {
         for (let k = 0; k < 14; k++) {
             let ox = Math.cos(k * 2.4) * 0.18;
             let oy = Math.sin(k * 1.9) * 0.16;
@@ -1329,29 +1327,33 @@ function renderHD() {
             plot(bb.x + ox, bb.y + oy, bb.z + oz, "245,248,250", 0.95);
             plot(bb.x + ox + 0.04, bb.y + oy - 0.03, bb.z + oz + 0.02, "95,155,100", 0.7);
         }
-    });
+    }
 
-    // 5. Cánh hoa rơi lả tả
-    falling.forEach(pt => {
+    for (let pt of falling) {
         pt.y -= pt.vy;
         if (pt.y < -2.5) pt.y = 2.4;
         let px = pt.x + Math.sin(t * 1.8 + pt.ph) * 0.25;
         plot(px, pt.y, pt.z, pt.col, 0.9);
         plot(px + 0.04, pt.y + 0.03, pt.z, pt.col, 0.75);
-    });
-
-    let out = "";
-    for (let k = 0; k < W * H; k++) {
-        if (k % W === 0 && k !== 0) out += "<br>";
-        if (b[k] === " ") out += " ";
-        else out += `<span style="color:${col[k]}">${b[k]}</span>`;
     }
-    pre.innerHTML = out;
-    t += 0.035;
-    requestAnimationFrame(renderHD);
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.font = "bold 6.5px 'Courier New', monospace";
+    for (let y = 0; y < H; y++) {
+        let rowOffset = y * W;
+        let py = y * cellH + 5;
+        for (let x = 0; x < W; x++) {
+            let ch = b[rowOffset + x];
+            if (ch !== " ") {
+                ctx.fillStyle = col[rowOffset + x];
+                ctx.fillText(ch, x * cellW, py);
+            }
+        }
+    }
+    t += 0.04;
 }
-renderHD();
+requestAnimationFrame(renderHD);
 </script>
 """
-components.html(tulip_hd_html, height=580)
+components.html(tulip_hd_html, height=620)
 
