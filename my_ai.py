@@ -1163,7 +1163,6 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-
 import streamlit.components.v1 as components
 
 tulip_hd_html = """
@@ -1185,30 +1184,24 @@ const W = 132, H = 86;
 const chars = " .,:;-~=+*#%$@";
 let t = 0;
 
-// 15 bông hoa tulip xếp tầng 3D chuẩn bố cục bó hoa
 const flowerSpecs = [
-    // Hàng đỉnh (3 bông)
     {x: -0.55, y: 2.05, z: -0.25, rx: 0.25, rz: 0.22, col: [210, 110, 145]},
     {x:  0.35, y: 2.15, z: -0.20, rx: 0.22, rz: -0.15, col: [235, 195, 65]},
     {x:  1.15, y: 1.85, z: -0.10, rx: 0.30, rz: -0.35, col: [135, 105, 195]},
-    // Hàng 2 (4 bông)
     {x: -1.25, y: 1.45, z:  0.05, rx: 0.35, rz: 0.42, col: [215, 215, 210]},
     {x: -0.45, y: 1.40, z:  0.20, rx: 0.38, rz: 0.15, col: [235, 195, 65]},
     {x:  0.45, y: 1.45, z:  0.25, rx: 0.36, rz: -0.15, col: [225, 225, 220]},
     {x:  1.25, y: 1.30, z:  0.15, rx: 0.42, rz: -0.40, col: [215, 100, 75]},
-    // Hàng 3 (4 bông)
     {x: -0.95, y: 0.70, z:  0.35, rx: 0.48, rz: 0.32, col: [225, 190, 60]},
     {x: -0.15, y: 0.75, z:  0.48, rx: 0.45, rz: 0.05, col: [155, 125, 210]},
     {x:  0.65, y: 0.72, z:  0.45, rx: 0.48, rz: -0.22, col: [225, 105, 80]},
     {x:  1.45, y: 0.55, z:  0.25, rx: 0.52, rz: -0.48, col: [195, 95, 130]},
-    // Hàng dưới (4 bông)
     {x: -0.55, y: -0.05, z: 0.55, rx: 0.58, rz: 0.20, col: [225, 105, 75]},
     {x:  0.25, y: -0.02, z: 0.62, rx: 0.55, rz: -0.10, col: [225, 125, 165]},
     {x:  1.05, y: -0.15, z: 0.48, rx: 0.60, rz: -0.35, col: [235, 195, 65]},
     {x:  0.45, y: -0.75, z: 0.68, rx: 0.68, rz: -0.18, col:}
 ];
 
-// Các chùm hoa baby trắng
 const babies = [
     {x:-1.35, y:0.45, z:0.45}, {x:-0.95, y:-0.35, z:0.62}, {x:-0.15, y:-0.65, z:0.72},
     {x:0.95, y:-0.75, z:0.60}, {x:1.35, y:0.15, z:0.45}, {x:0.15, y:0.25, z:0.65}
@@ -1230,15 +1223,12 @@ function renderHD() {
 
     let sway = Math.sin(t * 0.9) * 0.12;
     const cosS = Math.cos(sway), sinS = Math.sin(sway);
-    // Nghiêng cả bó hoa sang trái giống góc quay trong video
     const tiltB = -0.22;
     const cosB = Math.cos(tiltB), sinB = Math.sin(tiltB);
 
     function plot(x3, y3, z3, rgb, light) {
-        // Nghiêng bó hoa
         let tx = x3 * cosB - y3 * sinB;
         let ty = x3 * sinB + y3 * cosB;
-        // Lắc nhẹ theo gió
         let rx = tx * cosS - z3 * sinS;
         let rz = tx * sinS + z3 * cosS;
 
@@ -1259,25 +1249,21 @@ function renderHD() {
         }
     }
 
-    // 1. Vẽ giấy gói xanh xám có nếp gấp & đổ bóng 3D
     for (let y = -2.45; y <= 2.35; y += 0.032) {
         let norm = (y + 2.45) / 4.8;
         let rx = 0.22 + Math.pow(norm, 1.08) * 1.85;
         let rz = 0.18 + Math.pow(norm, 1.08) * 0.95;
         for (let a = 0; a < Math.PI * 2; a += 0.045) {
-            // Cắt vát mặt trước của giấy gói để lộ bó hoa bên trong
             let frontCut = 0.45 - Math.sin(a) * 1.65;
             if (y > frontCut && Math.sin(a) > -0.25) continue;
             let fold = Math.sin(a * 7 + y * 2) * 0.04;
             let px = Math.cos(a) * (rx + fold);
             let pz = Math.sin(a) * (rz + fold) - 0.1;
-            // Ánh sáng chiếu từ trên bên trái xuống
             let light = 0.45 + 0.45 * (-Math.cos(a) * 0.6 + Math.sin(a) * 0.4) + fold * 2;
             plot(px, y, pz, [130, 155, 175], light);
         }
     }
 
-    // 2. Vẽ chiếc nơ hồng to thắt ở eo bó hoa
     for (let side of [-1, 1]) {
         for (let u = 0; u <= 1; u += 0.02) {
             for (let v = -1; v <= 1; v += 0.15) {
@@ -1287,7 +1273,6 @@ function renderHD() {
                 let light = 0.55 + 0.45 * Math.sin(u * Math.PI) - Math.abs(v) * 0.2;
                 plot(lx, ly, lz, [235, 145, 180], light);
 
-                // Dải ruy băng rủ xuống
                 let tx = side * (0.12 + u * 0.35 + v * 0.08);
                 let ty = -1.52 - u * 0.95;
                 let tz = 0.45 + Math.sin(u * 4) * 0.05;
@@ -1295,14 +1280,12 @@ function renderHD() {
             }
         }
     }
-    // Nút thắt giữa nơ
     for (let dx = -0.14; dx <= 0.14; dx += 0.03) {
         for (let dy = -0.14; dy <= 0.14; dy += 0.03) {
             plot(dx, -1.42 + dy, 0.58, [245, 170, 200], 0.9);
         }
     }
 
-    // 3. Vẽ 15 bông hoa Tulip 3D có lòng cốc tối & cánh ngoài sáng
     let bloom = Math.min(1, (t % 14) / 2.2);
     flowerSpecs.forEach((fl, idx) => {
         let open = Math.max(0.25, Math.min(1, bloom * 1.3 - idx * 0.04));
@@ -1319,13 +1302,11 @@ function renderHD() {
                     let a = pAng + u;
                     let lx = Math.cos(a) * rad;
                     let lz = Math.sin(a) * rad;
-                    // Xoay nghiêng bông hoa hướng ra phía người xem
                     let y1 = ly * cx - lz * sx;
                     let z1 = ly * sx + lz * cx;
                     let x2 = lx * cz - y1 * sz;
                     let y2 = lx * sz + y1 * cz;
 
-                    // Đổ bóng khối 3D: mặt hướng lên trên/trái sáng, lòng trong & đáy tối
                     let normZ = Math.sin(a);
                     let normX = Math.cos(a);
                     let light = 0.42 + 0.35 * v + 0.28 * (-normX * 0.5 + normZ * 0.7);
@@ -1335,7 +1316,6 @@ function renderHD() {
         }
     });
 
-    // 4. Vẽ các chùm hoa trắng nhỏ (Baby's breath) & lá xanh
     babies.forEach((bb) => {
         for (let k = 0; k < 14; k++) {
             let ox = Math.cos(k * 2.4) * 0.18;
@@ -1346,7 +1326,6 @@ function renderHD() {
         }
     });
 
-    // 5. Cánh hoa rơi nhẹ
     falling.forEach(pt => {
         pt.y -= pt.vy;
         if (pt.y < -2.5) pt.y = 2.4;
@@ -1369,3 +1348,4 @@ renderHD();
 </script>
 """
 components.html(tulip_hd_html, height=580)
+
