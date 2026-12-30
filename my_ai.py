@@ -303,6 +303,202 @@ if "has_seen_notice" not in st.session_state:
     st.session_state.has_seen_notice = True
     show_upload_notice()
 
+# --- EASTER EGG BÍ MẬT: BÓ HOA TULIP 3D (NHẬP MÃ 'tulip' HOẶC 'tangco') ---
+if code_clean in ["tulip", "tangco", "hoa"]:
+    st.toast("🌷 Bạn đã mở khóa món quà bí mật!", icon="🎁")
+    tulip_hd_html = """
+    <div style="background:#050608; border-radius:16px; padding:16px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.6); font-family:'Courier New', monospace; margin-bottom:16px;">
+        <canvas id="hd-canvas" width="528" height="516" style="max-width:100%; height:auto; display:block; margin:0 auto;"></canvas>
+        <div style="max-width:520px; margin:10px auto 0 auto; text-align:left; color:#94a3b8; font-size:11px; border-top:1px solid #1e293b; padding-top:8px;">
+            <div>@ascthitics</div>
+            <div>in bloom &nbsp;&nbsp;<span style="color:#e2e8f0;">tulips 15/15 &nbsp; petals 90 &nbsp; falling 14</span></div>
+            <div>letters <span style="color:#e2e8f0;">14,188</span></div>
+            <div style="background:#0f172a; padding:4px 8px; border-radius:4px; margin-top:4px; display:flex; justify-content:space-between;">
+                <span style="color:#cbd5e1;">tulips.py</span>
+                <span style="color:#f43f5e;">● running &nbsp; 30 fps</span>
+            </div>
+        </div>
+    </div>
+    <script>
+    const canvas = document.getElementById("hd-canvas");
+    const ctx = canvas.getContext("2d");
+    const W = 132, H = 86;
+    const cellW = 4, cellH = 6;
+    const chars = " .,:;-~=+*#%$@";
+    let t = 0, lastFrame = 0;
+
+    const flowerSpecs = [
+        {x: -0.55, y: 2.05, z:  0.25, rx: -0.25, rz: 0.22, col: "210,110,145"},
+        {x:  0.35, y: 2.15, z:  0.20, rx: -0.22, rz: -0.15, col: "235,195,65"},
+        {x:  1.15, y: 1.85, z:  0.10, rx: -0.30, rz: -0.35, col: "135,105,195"},
+        {x: -1.25, y: 1.45, z: -0.05, rx: -0.35, rz: 0.42, col: "215,215,210"},
+        {x: -0.45, y: 1.40, z: -0.20, rx: -0.38, rz: 0.15, col: "235,195,65"},
+        {x:  0.45, y: 1.45, z: -0.25, rx: -0.36, rz: -0.15, col: "225,225,220"},
+        {x:  1.25, y: 1.30, z: -0.15, rx: -0.42, rz: -0.40, col: "215,100,75"},
+        {x: -0.95, y: 0.70, z: -0.35, rx: -0.48, rz: 0.32, col: "225,190,60"},
+        {x: -0.15, y: 0.75, z: -0.48, rx: -0.45, rz: 0.05, col: "155,125,210"},
+        {x:  0.65, y: 0.72, z: -0.45, rx: -0.48, rz: -0.22, col: "225,105,80"},
+        {x:  1.45, y: 0.55, z: -0.25, rx: -0.52, rz: -0.48, col: "195,95,130"},
+        {x: -0.55, y: -0.05, z: -0.55, rx: -0.58, rz: 0.20, col: "225,105,75"},
+        {x:  0.25, y: -0.02, z: -0.62, rx: -0.55, rz: -0.10, col: "225,125,165"},
+        {x:  1.05, y: -0.15, z: -0.48, rx: -0.60, rz: -0.35, col: "235,195,65"},
+        {x:  0.45, y: -0.75, z: -0.68, rx: -0.68, rz: -0.18, col: "160,125,215"}
+    ];
+
+    const babies = [
+        {x:-1.35, y:0.45, z:-0.45}, {x:-0.95, y:-0.35, z:-0.62}, {x:-0.15, y:-0.65, z:-0.72},
+        {x:0.95, y:-0.75, z:-0.60}, {x:1.35, y:0.15, z:-0.45}, {x:0.15, y:0.25, z:-0.65}
+    ];
+
+    const falling = Array.from({length: 14}, (_, i) => ({
+        x: (Math.random() - 0.5) * 4.2,
+        y: Math.random() * 4.5 - 2.0,
+        z: (Math.random() - 0.5) * 2.0,
+        vy: 0.02 + Math.random() * 0.02,
+        ph: i * 0.7,
+        col: flowerSpecs[i % flowerSpecs.length].col
+    }));
+
+    const b = new Array(W * H);
+    const zbuf = new Float32Array(W * H);
+    const col = new Array(W * H);
+
+    function renderHD(now) {
+        requestAnimationFrame(renderHD);
+        if (now - lastFrame < 33) return;
+        lastFrame = now;
+
+        b.fill(" ");
+        zbuf.fill(-999);
+
+        let sway = Math.sin(t * 0.9) * 0.12;
+        const cosS = Math.cos(sway), sinS = Math.sin(sway);
+        const tiltB = -0.22;
+        const cosB = Math.cos(tiltB), sinB = Math.sin(tiltB);
+
+        function plot(x3, y3, z3, rgbStr, light) {
+            let tx = x3 * cosB - y3 * sinB;
+            let ty = x3 * sinB + y3 * cosB;
+            let rx = tx * cosS - z3 * sinS;
+            let rz = tx * sinS + z3 * cosS;
+
+            let D = 1 / (rz + 5.8);
+            let sx = (W / 2 + 78 * D * rx) | 0;
+            let sy = (H / 2 - 42 * D * ty + 6) | 0;
+            let idx = sx + W * sy;
+
+            if (sx >= 0 && sx < W && sy >= 0 && sy < H && D > zbuf[idx]) {
+                zbuf[idx] = D;
+                let l = light < 0.2 ? 0.2 : (light > 1.0 ? 1.0 : light);
+                b[idx] = chars[(l * (chars.length - 1)) | 0];
+                let p = rgbStr.split(",");
+                col[idx] = `rgb(${(p[0]*l)|0},${(p[1]*l)|0},${(p[2]*l)|0})`;
+            }
+        }
+
+        for (let y = -2.45; y <= 2.35; y += 0.036) {
+            let norm = (y + 2.45) / 4.8;
+            let rx = 0.22 + Math.pow(norm, 1.08) * 1.85;
+            let rz = 0.18 + Math.pow(norm, 1.08) * 0.95;
+            for (let a = 0; a < 6.283; a += 0.05) {
+                let frontCut = 0.45 + Math.sin(a) * 1.65;
+                if (y > frontCut && Math.sin(a) < 0.25) continue;
+                let fold = Math.sin(a * 7 + y * 2) * 0.04;
+                let px = Math.cos(a) * (rx + fold);
+                let pz = Math.sin(a) * (rz + fold) + 0.15;
+                let light = 0.55 + 0.4 * (-Math.cos(a) * 0.6 - Math.sin(a) * 0.4) + fold * 2;
+                plot(px, y, pz, "135,165,185", light);
+            }
+        }
+
+        for (let side of [-1, 1]) {
+            for (let u = 0; u <= 1; u += 0.025) {
+                for (let v = -1; v <= 1; v += 0.18) {
+                    let lx = side * (0.12 + Math.sin(u * Math.PI) * 0.68);
+                    let ly = -1.42 + v * 0.24 * Math.sin(u * Math.PI);
+                    let lz = -0.45 - Math.sin(u * Math.PI) * 0.18;
+                    plot(lx, ly, lz, "240,150,185", 0.6 + 0.4 * Math.sin(u * Math.PI) - Math.abs(v) * 0.2);
+
+                    let tx = side * (0.12 + u * 0.35 + v * 0.08);
+                    let ty = -1.52 - u * 0.95;
+                    let tz = -0.48 - Math.sin(u * 4) * 0.05;
+                    plot(tx, ty, tz, "220,125,165", 0.55 + 0.35 * (1 - u));
+                }
+            }
+        }
+        for (let dx = -0.14; dx <= 0.14; dx += 0.035) {
+            for (let dy = -0.14; dy <= 0.14; dy += 0.035) {
+                plot(dx, -1.42 + dy, -0.62, "250,180,210", 0.95);
+            }
+        }
+
+        let bloom = Math.min(1, (t % 14) / 2.2);
+        for (let idx = 0; idx < flowerSpecs.length; idx++) {
+            let fl = flowerSpecs[idx];
+            let open = Math.max(0.25, Math.min(1, bloom * 1.3 - idx * 0.04));
+            const cx = Math.cos(fl.rx), sx = Math.sin(fl.rx);
+            const cz = Math.cos(fl.rz), sz = Math.sin(fl.rz);
+
+            for (let p = 0; p < 6; p++) {
+                let pAng = (p * 6.283) / 6 + (p % 2) * 0.22;
+                let rScale = (p % 2 === 0) ? 1.0 : 0.88;
+                for (let v = 0; v <= 1; v += 0.05) {
+                    let rad = (0.14 + Math.sin(v * Math.PI * 0.85) * 0.26 * open) * rScale;
+                    let ly = v * 0.62;
+                    for (let u = -0.55; u <= 0.55; u += 0.1) {
+                        let a = pAng + u;
+                        let lx = Math.cos(a) * rad;
+                        let lz = Math.sin(a) * rad;
+                        let y1 = ly * cx - lz * sx;
+                        let z1 = ly * sx + lz * cx;
+                        let x2 = lx * cz - y1 * sz;
+                        let y2 = lx * sz + y1 * cz;
+                        let light = 0.48 + 0.35 * v + 0.25 * (-Math.cos(a) * 0.5 - Math.sin(a) * 0.7);
+                        plot(fl.x + x2, fl.y + y2, fl.z + z1, fl.col, light);
+                    }
+                }
+            }
+        }
+
+        for (let bb of babies) {
+            for (let k = 0; k < 14; k++) {
+                let ox = Math.cos(k * 2.4) * 0.18;
+                let oy = Math.sin(k * 1.9) * 0.16;
+                let oz = Math.sin(k * 3.1) * 0.12;
+                plot(bb.x + ox, bb.y + oy, bb.z + oz, "245,248,250", 0.95);
+                plot(bb.x + ox + 0.04, bb.y + oy - 0.03, bb.z + oz + 0.02, "95,155,100", 0.7);
+            }
+        }
+
+        for (let pt of falling) {
+            pt.y -= pt.vy;
+            if (pt.y < -2.5) pt.y = 2.4;
+            let px = pt.x + Math.sin(t * 1.8 + pt.ph) * 0.25;
+            plot(px, pt.y, pt.z, pt.col, 0.9);
+            plot(px + 0.04, pt.y + 0.03, pt.z, pt.col, 0.75);
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.font = "bold 6.5px 'Courier New', monospace";
+        for (let y = 0; y < H; y++) {
+            let rowOffset = y * W;
+            let py = y * cellH + 5;
+            for (let x = 0; x < W; x++) {
+                let ch = b[rowOffset + x];
+                if (ch !== " ") {
+                    ctx.fillStyle = col[rowOffset + x];
+                    ctx.fillText(ch, x * cellW, py);
+                }
+            }
+        }
+        t += 0.04;
+    }
+    requestAnimationFrame(renderHD);
+    </script>
+    """
+    components.html(tulip_hd_html, height=620)
+
+
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "📚 Lý thuyết", 
     "📝 Luyện tập (.TXT)",
@@ -1163,198 +1359,4 @@ st.markdown("""
     <div style="font-size: 12px; color: #64748b; margin-top: 6px;">Vận hành trên nền tảng Streamlit • Cloudinary Media CDN • Supabase Database</div>
 </div>
 """, unsafe_allow_html=True)
-
-import streamlit.components.v1 as components
-
-tulip_hd_html = """
-<div style="background:#050608; border-radius:16px; padding:16px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.6); font-family:'Courier New', monospace;">
-    <canvas id="hd-canvas" width="528" height="516" style="max-width:100%; height:auto; display:block; margin:0 auto;"></canvas>
-    <div style="max-width:520px; margin:10px auto 0 auto; text-align:left; color:#94a3b8; font-size:11px; border-top:1px solid #1e293b; padding-top:8px;">
-        <div>@ascthitics</div>
-        <div>in bloom &nbsp;&nbsp;<span style="color:#e2e8f0;">tulips 15/15 &nbsp; petals 90 &nbsp; falling 14</span></div>
-        <div>letters <span style="color:#e2e8f0;">14,188</span></div>
-        <div style="background:#0f172a; padding:4px 8px; border-radius:4px; margin-top:4px; display:flex; justify-content:space-between;">
-            <span style="color:#cbd5e1;">tulips.py</span>
-            <span style="color:#f43f5e;">● running &nbsp; 30 fps</span>
-        </div>
-    </div>
-</div>
-<script>
-const canvas = document.getElementById("hd-canvas");
-const ctx = canvas.getContext("2d");
-const W = 132, H = 86;
-const cellW = 4, cellH = 6;
-const chars = " .,:;-~=+*#%$@";
-let t = 0, lastFrame = 0;
-
-const flowerSpecs = [
-    {x: -0.55, y: 2.05, z:  0.25, rx: -0.25, rz: 0.22, col: "210,110,145"},
-    {x:  0.35, y: 2.15, z:  0.20, rx: -0.22, rz: -0.15, col: "235,195,65"},
-    {x:  1.15, y: 1.85, z:  0.10, rx: -0.30, rz: -0.35, col: "135,105,195"},
-    {x: -1.25, y: 1.45, z: -0.05, rx: -0.35, rz: 0.42, col: "215,215,210"},
-    {x: -0.45, y: 1.40, z: -0.20, rx: -0.38, rz: 0.15, col: "235,195,65"},
-    {x:  0.45, y: 1.45, z: -0.25, rx: -0.36, rz: -0.15, col: "225,225,220"},
-    {x:  1.25, y: 1.30, z: -0.15, rx: -0.42, rz: -0.40, col: "215,100,75"},
-    {x: -0.95, y: 0.70, z: -0.35, rx: -0.48, rz: 0.32, col: "225,190,60"},
-    {x: -0.15, y: 0.75, z: -0.48, rx: -0.45, rz: 0.05, col: "155,125,210"},
-    {x:  0.65, y: 0.72, z: -0.45, rx: -0.48, rz: -0.22, col: "225,105,80"},
-    {x:  1.45, y: 0.55, z: -0.25, rx: -0.52, rz: -0.48, col: "195,95,130"},
-    {x: -0.55, y: -0.05, z: -0.55, rx: -0.58, rz: 0.20, col: "225,105,75"},
-    {x:  0.25, y: -0.02, z: -0.62, rx: -0.55, rz: -0.10, col: "225,125,165"},
-    {x:  1.05, y: -0.15, z: -0.48, rx: -0.60, rz: -0.35, col: "235,195,65"},
-    {x:  0.45, y: -0.75, z: -0.68, rx: -0.68, rz: -0.18, col: "160,125,215"}
-];
-
-const babies = [
-    {x:-1.35, y:0.45, z:-0.45}, {x:-0.95, y:-0.35, z:-0.62}, {x:-0.15, y:-0.65, z:-0.72},
-    {x:0.95, y:-0.75, z:-0.60}, {x:1.35, y:0.15, z:-0.45}, {x:0.15, y:0.25, z:-0.65}
-];
-
-const falling = Array.from({length: 14}, (_, i) => ({
-    x: (Math.random() - 0.5) * 4.2,
-    y: Math.random() * 4.5 - 2.0,
-    z: (Math.random() - 0.5) * 2.0,
-    vy: 0.02 + Math.random() * 0.02,
-    ph: i * 0.7,
-    col: flowerSpecs[i % flowerSpecs.length].col
-}));
-
-const b = new Array(W * H);
-const zbuf = new Float32Array(W * H);
-const col = new Array(W * H);
-
-function renderHD(now) {
-    requestAnimationFrame(renderHD);
-    if (now - lastFrame < 33) return; // Khóa chuẩn 30 FPS siêu mượt
-    lastFrame = now;
-
-    b.fill(" ");
-    zbuf.fill(-999);
-
-    let sway = Math.sin(t * 0.9) * 0.12;
-    const cosS = Math.cos(sway), sinS = Math.sin(sway);
-    const tiltB = -0.22;
-    const cosB = Math.cos(tiltB), sinB = Math.sin(tiltB);
-
-    function plot(x3, y3, z3, rgbStr, light) {
-        let tx = x3 * cosB - y3 * sinB;
-        let ty = x3 * sinB + y3 * cosB;
-        let rx = tx * cosS - z3 * sinS;
-        let rz = tx * sinS + z3 * cosS;
-
-        let D = 1 / (rz + 5.8);
-        let sx = (W / 2 + 78 * D * rx) | 0;
-        let sy = (H / 2 - 42 * D * ty + 6) | 0;
-        let idx = sx + W * sy;
-
-        if (sx >= 0 && sx < W && sy >= 0 && sy < H && D > zbuf[idx]) {
-            zbuf[idx] = D;
-            let l = light < 0.2 ? 0.2 : (light > 1.0 ? 1.0 : light);
-            b[idx] = chars[(l * (chars.length - 1)) | 0];
-            let p = rgbStr.split(",");
-            col[idx] = `rgb(${(p[0]*l)|0},${(p[1]*l)|0},${(p[2]*l)|0})`;
-        }
-    }
-
-    for (let y = -2.45; y <= 2.35; y += 0.036) {
-        let norm = (y + 2.45) / 4.8;
-        let rx = 0.22 + Math.pow(norm, 1.08) * 1.85;
-        let rz = 0.18 + Math.pow(norm, 1.08) * 0.95;
-        for (let a = 0; a < 6.283; a += 0.05) {
-            let frontCut = 0.45 + Math.sin(a) * 1.65;
-            if (y > frontCut && Math.sin(a) < 0.25) continue;
-            let fold = Math.sin(a * 7 + y * 2) * 0.04;
-            let px = Math.cos(a) * (rx + fold);
-            let pz = Math.sin(a) * (rz + fold) + 0.15;
-            let light = 0.55 + 0.4 * (-Math.cos(a) * 0.6 - Math.sin(a) * 0.4) + fold * 2;
-            plot(px, y, pz, "135,165,185", light);
-        }
-    }
-
-    for (let side of [-1, 1]) {
-        for (let u = 0; u <= 1; u += 0.025) {
-            for (let v = -1; v <= 1; v += 0.18) {
-                let lx = side * (0.12 + Math.sin(u * Math.PI) * 0.68);
-                let ly = -1.42 + v * 0.24 * Math.sin(u * Math.PI);
-                let lz = -0.45 - Math.sin(u * Math.PI) * 0.18;
-                plot(lx, ly, lz, "240,150,185", 0.6 + 0.4 * Math.sin(u * Math.PI) - Math.abs(v) * 0.2);
-
-                let tx = side * (0.12 + u * 0.35 + v * 0.08);
-                let ty = -1.52 - u * 0.95;
-                let tz = -0.48 - Math.sin(u * 4) * 0.05;
-                plot(tx, ty, tz, "220,125,165", 0.55 + 0.35 * (1 - u));
-            }
-        }
-    }
-    for (let dx = -0.14; dx <= 0.14; dx += 0.035) {
-        for (let dy = -0.14; dy <= 0.14; dy += 0.035) {
-            plot(dx, -1.42 + dy, -0.62, "250,180,210", 0.95);
-        }
-    }
-
-    let bloom = Math.min(1, (t % 14) / 2.2);
-    for (let idx = 0; idx < flowerSpecs.length; idx++) {
-        let fl = flowerSpecs[idx];
-        let open = Math.max(0.25, Math.min(1, bloom * 1.3 - idx * 0.04));
-        const cx = Math.cos(fl.rx), sx = Math.sin(fl.rx);
-        const cz = Math.cos(fl.rz), sz = Math.sin(fl.rz);
-
-        for (let p = 0; p < 6; p++) {
-            let pAng = (p * 6.283) / 6 + (p % 2) * 0.22;
-            let rScale = (p % 2 === 0) ? 1.0 : 0.88;
-            for (let v = 0; v <= 1; v += 0.05) {
-                let rad = (0.14 + Math.sin(v * Math.PI * 0.85) * 0.26 * open) * rScale;
-                let ly = v * 0.62;
-                for (let u = -0.55; u <= 0.55; u += 0.1) {
-                    let a = pAng + u;
-                    let lx = Math.cos(a) * rad;
-                    let lz = Math.sin(a) * rad;
-                    let y1 = ly * cx - lz * sx;
-                    let z1 = ly * sx + lz * cx;
-                    let x2 = lx * cz - y1 * sz;
-                    let y2 = lx * sz + y1 * cz;
-                    let light = 0.48 + 0.35 * v + 0.25 * (-Math.cos(a) * 0.5 - Math.sin(a) * 0.7);
-                    plot(fl.x + x2, fl.y + y2, fl.z + z1, fl.col, light);
-                }
-            }
-        }
-    }
-
-    for (let bb of babies) {
-        for (let k = 0; k < 14; k++) {
-            let ox = Math.cos(k * 2.4) * 0.18;
-            let oy = Math.sin(k * 1.9) * 0.16;
-            let oz = Math.sin(k * 3.1) * 0.12;
-            plot(bb.x + ox, bb.y + oy, bb.z + oz, "245,248,250", 0.95);
-            plot(bb.x + ox + 0.04, bb.y + oy - 0.03, bb.z + oz + 0.02, "95,155,100", 0.7);
-        }
-    }
-
-    for (let pt of falling) {
-        pt.y -= pt.vy;
-        if (pt.y < -2.5) pt.y = 2.4;
-        let px = pt.x + Math.sin(t * 1.8 + pt.ph) * 0.25;
-        plot(px, pt.y, pt.z, pt.col, 0.9);
-        plot(px + 0.04, pt.y + 0.03, pt.z, pt.col, 0.75);
-    }
-
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.font = "bold 6.5px 'Courier New', monospace";
-    for (let y = 0; y < H; y++) {
-        let rowOffset = y * W;
-        let py = y * cellH + 5;
-        for (let x = 0; x < W; x++) {
-            let ch = b[rowOffset + x];
-            if (ch !== " ") {
-                ctx.fillStyle = col[rowOffset + x];
-                ctx.fillText(ch, x * cellW, py);
-            }
-        }
-    }
-    t += 0.04;
-}
-requestAnimationFrame(renderHD);
-</script>
-"""
-components.html(tulip_hd_html, height=620)
 
