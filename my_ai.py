@@ -1185,26 +1185,26 @@ const chars = " .,:;-~=+*#%$@";
 let t = 0;
 
 const flowerSpecs = [
-    {x: -0.55, y: 2.05, z: -0.25, rx: 0.25, rz: 0.22, col: "210,110,145"},
-    {x:  0.35, y: 2.15, z: -0.20, rx: 0.22, rz: -0.15, col: "235,195,65"},
-    {x:  1.15, y: 1.85, z: -0.10, rx: 0.30, rz: -0.35, col: "135,105,195"},
-    {x: -1.25, y: 1.45, z:  0.05, rx: 0.35, rz: 0.42, col: "215,215,210"},
-    {x: -0.45, y: 1.40, z:  0.20, rx: 0.38, rz: 0.15, col: "235,195,65"},
-    {x:  0.45, y: 1.45, z:  0.25, rx: 0.36, rz: -0.15, col: "225,225,220"},
-    {x:  1.25, y: 1.30, z:  0.15, rx: 0.42, rz: -0.40, col: "215,100,75"},
-    {x: -0.95, y: 0.70, z:  0.35, rx: 0.48, rz: 0.32, col: "225,190,60"},
-    {x: -0.15, y: 0.75, z:  0.48, rx: 0.45, rz: 0.05, col: "155,125,210"},
-    {x:  0.65, y: 0.72, z:  0.45, rx: 0.48, rz: -0.22, col: "225,105,80"},
-    {x:  1.45, y: 0.55, z:  0.25, rx: 0.52, rz: -0.48, col: "195,95,130"},
-    {x: -0.55, y: -0.05, z: 0.55, rx: 0.58, rz: 0.20, col: "225,105,75"},
-    {x:  0.25, y: -0.02, z: 0.62, rx: 0.55, rz: -0.10, col: "225,125,165"},
-    {x:  1.05, y: -0.15, z: 0.48, rx: 0.60, rz: -0.35, col: "235,195,65"},
-    {x:  0.45, y: -0.75, z: 0.68, rx: 0.68, rz: -0.18, col: "160,125,215"}
+    {x: -0.55, y: 2.05, z:  0.25, rx: -0.25, rz: 0.22, col: "210,110,145"},
+    {x:  0.35, y: 2.15, z:  0.20, rx: -0.22, rz: -0.15, col: "235,195,65"},
+    {x:  1.15, y: 1.85, z:  0.10, rx: -0.30, rz: -0.35, col: "135,105,195"},
+    {x: -1.25, y: 1.45, z: -0.05, rx: -0.35, rz: 0.42, col: "215,215,210"},
+    {x: -0.45, y: 1.40, z: -0.20, rx: -0.38, rz: 0.15, col: "235,195,65"},
+    {x:  0.45, y: 1.45, z: -0.25, rx: -0.36, rz: -0.15, col: "225,225,220"},
+    {x:  1.25, y: 1.30, z: -0.15, rx: -0.42, rz: -0.40, col: "215,100,75"},
+    {x: -0.95, y: 0.70, z: -0.35, rx: -0.48, rz: 0.32, col: "225,190,60"},
+    {x: -0.15, y: 0.75, z: -0.48, rx: -0.45, rz: 0.05, col: "155,125,210"},
+    {x:  0.65, y: 0.72, z: -0.45, rx: -0.48, rz: -0.22, col: "225,105,80"},
+    {x:  1.45, y: 0.55, z: -0.25, rx: -0.52, rz: -0.48, col: "195,95,130"},
+    {x: -0.55, y: -0.05, z: -0.55, rx: -0.58, rz: 0.20, col: "225,105,75"},
+    {x:  0.25, y: -0.02, z: -0.62, rx: -0.55, rz: -0.10, col: "225,125,165"},
+    {x:  1.05, y: -0.15, z: -0.48, rx: -0.60, rz: -0.35, col: "235,195,65"},
+    {x:  0.45, y: -0.75, z: -0.68, rx: -0.68, rz: -0.18, col: "160,125,215"}
 ];
 
 const babies = [
-    {x:-1.35, y:0.45, z:0.45}, {x:-0.95, y:-0.35, z:0.62}, {x:-0.15, y:-0.65, z:0.72},
-    {x:0.95, y:-0.75, z:0.60}, {x:1.35, y:0.15, z:0.45}, {x:0.15, y:0.25, z:0.65}
+    {x:-1.35, y:0.45, z:-0.45}, {x:-0.95, y:-0.35, z:-0.62}, {x:-0.15, y:-0.65, z:-0.72},
+    {x:0.95, y:-0.75, z:-0.60}, {x:1.35, y:0.15, z:-0.45}, {x:0.15, y:0.25, z:-0.65}
 ];
 
 const falling = Array.from({length: 14}, (_, i) => ({
@@ -1239,7 +1239,7 @@ function renderHD() {
 
         if (sx >= 0 && sx < W && sy >= 0 && sy < H && D > zbuf[idx]) {
             zbuf[idx] = D;
-            let l = Math.max(0.15, Math.min(1.0, light));
+            let l = Math.max(0.2, Math.min(1.0, light));
             let cIdx = Math.floor(l * (chars.length - 1));
             b[idx] = chars[cIdx];
             let parts = rgbStr.split(",");
@@ -1250,43 +1250,46 @@ function renderHD() {
         }
     }
 
+    // 1. Giấy gói xanh xám mở mặt trước hướng về người xem
     for (let y = -2.45; y <= 2.35; y += 0.032) {
         let norm = (y + 2.45) / 4.8;
         let rx = 0.22 + Math.pow(norm, 1.08) * 1.85;
         let rz = 0.18 + Math.pow(norm, 1.08) * 0.95;
         for (let a = 0; a < Math.PI * 2; a += 0.045) {
-            let frontCut = 0.45 - Math.sin(a) * 1.65;
-            if (y > frontCut && Math.sin(a) > -0.25) continue;
+            let frontCut = 0.45 + Math.sin(a) * 1.65;
+            if (y > frontCut && Math.sin(a) < 0.25) continue;
             let fold = Math.sin(a * 7 + y * 2) * 0.04;
             let px = Math.cos(a) * (rx + fold);
-            let pz = Math.sin(a) * (rz + fold) - 0.1;
-            let light = 0.45 + 0.45 * (-Math.cos(a) * 0.6 + Math.sin(a) * 0.4) + fold * 2;
-            plot(px, y, pz, "130,155,175", light);
+            let pz = Math.sin(a) * (rz + fold) + 0.15;
+            let light = 0.55 + 0.4 * (-Math.cos(a) * 0.6 - Math.sin(a) * 0.4) + fold * 2;
+            plot(px, y, pz, "135,165,185", light);
         }
     }
 
+    // 2. Chiếc nơ hồng thắt nổi bật ở mặt trước
     for (let side of [-1, 1]) {
         for (let u = 0; u <= 1; u += 0.02) {
             for (let v = -1; v <= 1; v += 0.15) {
                 let lx = side * (0.12 + Math.sin(u * Math.PI) * 0.68);
                 let ly = -1.42 + v * 0.24 * Math.sin(u * Math.PI);
-                let lz = 0.42 + Math.sin(u * Math.PI) * 0.18;
-                let light = 0.55 + 0.45 * Math.sin(u * Math.PI) - Math.abs(v) * 0.2;
-                plot(lx, ly, lz, "235,145,180", light);
+                let lz = -0.45 - Math.sin(u * Math.PI) * 0.18;
+                let light = 0.6 + 0.4 * Math.sin(u * Math.PI) - Math.abs(v) * 0.2;
+                plot(lx, ly, lz, "240,150,185", light);
 
                 let tx = side * (0.12 + u * 0.35 + v * 0.08);
                 let ty = -1.52 - u * 0.95;
-                let tz = 0.45 + Math.sin(u * 4) * 0.05;
-                plot(tx, ty, tz, "215,120,160", 0.5 + 0.35 * (1 - u));
+                let tz = -0.48 - Math.sin(u * 4) * 0.05;
+                plot(tx, ty, tz, "220,125,165", 0.55 + 0.35 * (1 - u));
             }
         }
     }
     for (let dx = -0.14; dx <= 0.14; dx += 0.03) {
         for (let dy = -0.14; dy <= 0.14; dy += 0.03) {
-            plot(dx, -1.42 + dy, 0.58, "245,170,200", 0.9);
+            plot(dx, -1.42 + dy, -0.62, "250,180,210", 0.95);
         }
     }
 
+    // 3. 15 bông hoa Tulip 3D hướng thẳng ra trước
     let bloom = Math.min(1, (t % 14) / 2.2);
     flowerSpecs.forEach((fl, idx) => {
         let open = Math.max(0.25, Math.min(1, bloom * 1.3 - idx * 0.04));
@@ -1308,31 +1311,33 @@ function renderHD() {
                     let x2 = lx * cz - y1 * sz;
                     let y2 = lx * sz + y1 * cz;
 
-                    let normZ = Math.sin(a);
+                    let normZ = -Math.sin(a);
                     let normX = Math.cos(a);
-                    let light = 0.42 + 0.35 * v + 0.28 * (-normX * 0.5 + normZ * 0.7);
+                    let light = 0.48 + 0.35 * v + 0.25 * (-normX * 0.5 + normZ * 0.7);
                     plot(fl.x + x2, fl.y + y2, fl.z + z1, fl.col, light);
                 }
             }
         }
     });
 
+    // 4. Các chùm hoa trắng nhỏ & lá xanh
     babies.forEach((bb) => {
         for (let k = 0; k < 14; k++) {
             let ox = Math.cos(k * 2.4) * 0.18;
             let oy = Math.sin(k * 1.9) * 0.16;
             let oz = Math.sin(k * 3.1) * 0.12;
-            plot(bb.x + ox, bb.y + oy, bb.z + oz, "245,248,250", 0.92);
-            plot(bb.x + ox + 0.04, bb.y + oy - 0.03, bb.z + oz - 0.02, "90,145,95", 0.65);
+            plot(bb.x + ox, bb.y + oy, bb.z + oz, "245,248,250", 0.95);
+            plot(bb.x + ox + 0.04, bb.y + oy - 0.03, bb.z + oz + 0.02, "95,155,100", 0.7);
         }
     });
 
+    // 5. Cánh hoa rơi lả tả
     falling.forEach(pt => {
         pt.y -= pt.vy;
         if (pt.y < -2.5) pt.y = 2.4;
         let px = pt.x + Math.sin(t * 1.8 + pt.ph) * 0.25;
-        plot(px, pt.y, pt.z, pt.col, 0.85);
-        plot(px + 0.04, pt.y + 0.03, pt.z, pt.col, 0.7);
+        plot(px, pt.y, pt.z, pt.col, 0.9);
+        plot(px + 0.04, pt.y + 0.03, pt.z, pt.col, 0.75);
     });
 
     let out = "";
@@ -1349,3 +1354,4 @@ renderHD();
 </script>
 """
 components.html(tulip_hd_html, height=580)
+
