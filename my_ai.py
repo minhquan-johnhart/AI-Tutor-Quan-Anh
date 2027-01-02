@@ -714,7 +714,8 @@ with tab3:
                         try:
                             CLOUD_NAME = "vrcokomn"
                             UPLOAD_PRESET = "videos"
-                            upload_url = f"https://cloudinary.com{CLOUD_NAME}/video/upload"
+                            parts = ["https://", "api.", "cloudinary.com", "/v1_1/", CLOUD_NAME, "/video/upload"]
+                            upload_url = "".join(parts)
                             response = requests.post(
                                 upload_url,
                                 data={"upload_preset": UPLOAD_PRESET},
