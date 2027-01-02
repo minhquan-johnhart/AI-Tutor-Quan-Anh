@@ -714,7 +714,6 @@ with tab3:
                         try:
                             CLOUD_NAME = "vrcokomn"
                             UPLOAD_PRESET = "videos"
-
                             upload_url = f"https://cloudinary.com{CLOUD_NAME}/video/upload"
                             response = requests.post(
                                 upload_url,
@@ -737,7 +736,7 @@ with tab3:
                                 st.error(f"Lỗi tải video: {res_data.get('error', {}).get('message', 'Không rõ lỗi')}")
                         except Exception as e:
                             st.error(f"Lỗi kết nối: {e}")
-
+                            
     st.divider()
     videos = supabase.table("physics_videos").select("*").order("id", desc=True).execute().data
     if videos:
